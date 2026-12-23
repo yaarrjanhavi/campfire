@@ -1044,21 +1044,28 @@
   // ---------------------------------------------------------------------------
   const SPRITE_PAL = {
     '.': null,
-    'k': C.void,
-    'w': C.cream,
-    'c': C.creamShade,
-    'n': C.barkDark,
-    'b': C.barkMid,
-    'l': C.barkLight,
-    'o': C.fireOrange,
+    'k': [26, 20, 22],        // crisp dark outline / eyes / nose
+    'w': [248, 232, 200],     // warm cream
+    'c': [224, 204, 174],     // shaded cream
+    'd': [192, 162, 134],     // tan / light beige
+    'l': [148, 98, 66],       // light warm brown
+    'b': [110, 68, 46],       // mid bear/owl brown
+    'n': [68, 42, 32],        // dark brown
+    'o': [226, 108, 46],      // bright fox orange
+    'r': [178, 72, 38],       // deep burnt orange / fox shadow
+    's': [172, 176, 176],     // raccoon light grey
+    'g': [104, 112, 116],     // raccoon mid grey
+    'm': [58, 64, 70],        // raccoon dark grey / mask
+    'R': [186, 80, 66],       // bunny/bear red blanket
+    'D': [130, 48, 44],       // deep red blanket shadow / plaid
+    'Y': [224, 172, 76],      // fox golden blanket / amber
+    'A': [174, 120, 48],      // golden blanket shadow / ochre
+    'T': [92, 146, 138],      // raccoon teal blanket
+    'E': [56, 102, 98],       // raccoon teal blanket shadow
+    'G': [134, 124, 58],      // owl olive hood / moss trim
     'a': C.fireAmber,
-    'r': C.fireRed,
     'e': C.emberDeep,
-    'g': C.racMid,
-    's': C.racLight,
-    'd': C.racDark,
     't': C.teal,
-    'm': C.stoneMid,
     'q': C.frogDark,
     'f': C.frogMid,
     'p': C.frogLight,
@@ -1070,252 +1077,441 @@
     'y': C.blanketGold,
   };
 
-  // 1. BUNNY (24x24)
+  // Reference-matched pixel sprites (Idle, Sleeping, Blanket)
+
   const BUNNY_IDLE = [
-    '.....kk...kk............',
-    '....kwwk.kwwk...........',
-    '....kwrk.kwrk...........',
-    '....kwrk.kwrk...........',
-    '....kwwk.kwwk...........',
-    '....kwwk.kwwk...........',
-    '.....kwkkkwwk...........',
-    '.....kwwwwwwk...........',
-    '....kwwwwwwwwk..........',
-    '....kwwwwwkwwk..........',
-    '....kwwwwwwwwwk.........',
-    '....kwwwwwwwwrk.........',
-    '.....kcwwwwwwwk.........',
-    '....kccwwwwwwk..........',
-    '...kkcwwwwwwwk..........',
-    '..kwwkcwwwwwwwk.........',
-    '.kwwwkcwwwwwwwwk........',
-    '.kwwwkcwwwwwwwwk........',
-    '..kwkkcwwwwwwwwk........',
-    '...k.kccwwwwwwwk........',
-    '.....kccwwwwwwwk........',
-    '......kccwwwkwwk........',
-    '......kkkkkkkwwk........',
-    '............kkkk........',
+    '........kk......k.....',
+    '.......nwwk...kcck....',
+    '.......kwwdm..kccdm...',
+    '.......kwcwgk.kcccg...',
+    '.......kwdwwd.kcccg...',
+    '.......kwcdwd.kdccg...',
+    '.......klwdwd..kccm...',
+    '........nwdwwwdccck...',
+    '........kcdwwwwwwwd...',
+    '........kdwwwwwwwwws..',
+    '........kwwwwwwwwwwc..',
+    '.......mdwwwwwwwwwwwc.',
+    '.......kcwwwcdwwwwgwc.',
+    '.......kwwwwkgwwwwkdc.',
+    '.......kwwwwngwwwwkdcb',
+    '......nldwwwwwwwdwwwcl',
+    '.....gwwddwwwwwwwwwwc.',
+    '....mwwwcdcwwwwwwwcdd.',
+    '.gkkwwwwwcdwwwwwwddb..',
+    'kwwdwwwwwwwwwwwwccb...',
+    'kwwlwwwwcwwwwwwwwwg...',
+    'klcdwwwwwcwwwwwwwdg...',
+    '.kllcwwwwdwwwwcwwd....',
+    '...ldcwwwdcwwcbcwg....',
+    '....ddwwwwbdwckddg....',
+    '.....k....kkkkkkk.....',
   ];
-  const BUNNY_BLINK = BUNNY_IDLE.map((r, y) => y === 9 ? '....kwwwwwkkwk..........' : r);
-  const BUNNY_EAR = BUNNY_IDLE.map((r, y) => {
-    if (y === 0) return '....kk....kk............';
-    if (y === 1) return '...kwwk..kwwk...........';
-    if (y === 2) return '...kwrk..kwrk...........';
-    if (y === 3) return '....kwrk.kwrk...........';
-    return r;
-  });
+
   const BUNNY_DOZE = [
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '.....kkkkkk.............',
-    '....kwwwwcckk...........',
-    '...kwwrrwwcckkkkk.......',
-    '..kwwrrwwwwwwwwwk.......',
-    '..kwwwwwwwwwwwwwwk......',
-    '..kccwwwwwwwwwkwwk......',
-    '..kccwwwwwwwwwwkwk......',
-    '.kwwkcwwwwwwwwwwwk......',
-    'kwwwkcwwwwwwwwwwrk......',
-    'kwwwkcwwwwwwwwwwwk......',
-    '.kwwkccwwwwwwwwwk.......',
-    '..kk.kccwwwwwwwk........',
-    '......kkkkkkkkkk........',
-    '........................',
-    '........................',
-    '........................',
+    '................nnn........',
+    '................dcdn.......',
+    '...............kdccdm......',
+    '.........gddcgnnlccdl......',
+    '.........wwdwwcnnddddn.....',
+    '.........ccdddwwnbdddl.....',
+    '.........kcdcdcwdnldccn....',
+    '..........nwcddcwbkldln....',
+    '........bbbbdcddwwcwwwcn...',
+    '......ncwwwcdllcwwwwwwwwn..',
+    '.....ncwwwwwcdbcwwwwwwwwcn.',
+    '....nwwwwwwwcddwwwwwwwwwcn.',
+    '....lwwwwwwwcdcwwwwwwwwwwd.',
+    '..mkwwwwcdwwcdwwwwwwwwwwwd.',
+    '.bwnwwwwwwcwwcwwwdgbcwwwgdn',
+    'nwwnwwwwwwcdwccwwwccwwwwcwn',
+    'bwwbwwwwwwwdwwccwwwwwwccwwn',
+    'bdcbccwwwwwlwwwccwwwwwccwl.',
+    '.ndbddwwwwdlcwwwddddccccb..',
+    '...kldcwwccddcwwwccdlbllb..',
+    '....nddwwwwclbdcwwwclldccn.',
+    '.....nnnnnnnnnkkknnnnnnnn..',
   ];
 
-  // 2. FOX (28x26)
+  const BUNNY_BLANKET = [
+    '.........km.....km..........',
+    '........gwwk...mcck.........',
+    '........gwwwk..bcccn........',
+    '........gwcwck.bcccd........',
+    '........gwdcwd.bcccd........',
+    '........gwddwd.bdccd........',
+    '........nlwdwd..ndcg........',
+    '.........ncdwwwwwwwk........',
+    '.........kcwwwwwwwwwg.......',
+    '.........kcwwwwwwwwwg.......',
+    '.........bwwwwwwwwwwcm......',
+    '.......nbcwwwwwwwwwwwd......',
+    '......bDbcwwwmnwwwwkdd......',
+    '.....nRDbcwwwmnwwwwkddn.....',
+    '.....DRlbdwwwwwwwcwwwcb.....',
+    '.....DRRDbcwwwwwwcwwwcb.....',
+    '....krRRRDbcwwwwwwwwcbnn....',
+    '....DrrRRRDDDdwwwwcdbnRRk...',
+    '...kRRrrRRRRRDllldlbDRRRk...',
+    '...nRRRDrRRRRRRRDbblRRRDk...',
+    '...nRRRRrrRRRRRRRDkRRRrRb...',
+    '...nRRRRRRRRRRRRRRDDRRRRRk..',
+    '...bDRRRRRRRRRDRRRRnDRRRRk..',
+    '..bDDrRRRRRRRRRrRRRDDRRRRDk.',
+    '.nDDDDrRRRRRRRRDRRRRDRRRDDn.',
+    'kDDDrrrrRRRRRRDDRRRRDrRrrRRn',
+    'kDDRRRRRRRRRrrrRRRRDDDrRRRRk',
+    'kbDRRRRRRRRRRRRRRRrkDrrRRRDk',
+    '..kDDDDrRRRRRRRRrDnkDDDDDn..',
+    '......nnkkbbbkkbbk..........',
+  ];
+
   const FOX_IDLE = [
-    '....kk...kk.................',
-    '...kddk.kddk................',
-    '...kdwk.kdwk................',
-    '..koowk.koowk...............',
-    '..kooookooook...............',
-    '..kooooooooook..............',
-    '.koookooookook..............',
-    'kkooooowwwwoook.............',
-    '.kwwwoowwwwwok..............',
-    '..kwwwwwwwwok...............',
-    '...kkowwwwook...............',
-    '....kooowwwok...............',
-    '....koowwwwok......kkkk.....',
-    '....koowwwwok.....kwwwwk....',
-    '....koowwwwook...kwwwwwwk...',
-    '....kkoowwwwok...kwooowwk...',
-    '.....koowwwook..koooooowk...',
-    '.....kroowwwok..koooooook...',
-    '.....kroowwwookkooooooook...',
-    '.....krrorooookkoooooook....',
-    '.....krrkoowookoooooook.....',
-    '.....kddkkoowwoooooook......',
-    '.....kddk.kddkkoooook.......',
-    '.....kddk.kddk.kkkkk........',
-    '.....kkkk.kkkk..............',
-    '............................',
+    '...n...........n.............',
+    '..knn.........kn.............',
+    '..klnn.......kbb.............',
+    '..kwbbnk....bblw.............',
+    '..kcdrroooorblcw.............',
+    '..kdroooooooooddk........mmm.',
+    '..koooooooooooodk.......gwwwg',
+    '..krooooooooooork......wwwwk.',
+    '..booooooooooooo......wwwwck.',
+    '.koobooooonoooook....cwwwwck.',
+    'nrookoooookooooork...cwwwwck.',
+    'boookooooonooooook..kcodwwcm.',
+    'dwwwrooooooocwwwck..koooowdcd',
+    '.bcwckdwwwwwwwwdk...koooooodl',
+    '..bdwwwwwwwwwwdkk...koooooorb',
+    '...bbmdcdddddllrrbk.koooooorb',
+    '....kkddddddlrroorbkkoooooorn',
+    '.....mcccccdooooooonbooooorrk',
+    '......cwwwwooooooooobrooorrk.',
+    '......lwwwwooooooooorrrrrrbk.',
+    '......bocwlooorroooorrrrrb...',
+    '......nlodbooorooooorbrrb....',
+    '......nbbkkrobkboooobkk......',
+    '......nnk..nn..knrrbk........',
+    '...........kk...nbnk.........',
   ];
-  const FOX_BLINK = FOX_IDLE.map((r, y) => y === 6 ? '.kookkookkook...............' : r);
-  const FOX_TAIL = FOX_IDLE.map((r, y) => {
-    if (y === 11) return '....kooowwwok.......kkkk....';
-    if (y === 12) return '....koowwwwok......kwwwwk...';
-    if (y === 13) return '....koowwwwok.....kwwwwwwk..';
-    if (y === 14) return '....koowwwwook...kwooowwwk..';
-    if (y === 15) return '....kkoowwwwok...koooooowk..';
-    if (y === 16) return '.....koowwwook..kooooooook..';
-    if (y === 17) return '.....kroowwwok..kooooooook..';
-    if (y === 18) return '.....kroowwwookkooooooook...';
-    return r;
-  });
+
   const FOX_DOZE = [
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '........kkkkk..kk...........',
-    '.......kddooookddk..........',
-    '......koooooookdwk..........',
-    '.....kooooooooookok.........',
-    '....kkooooookoowook.........',
-    '...kooooookkkoowwwwk........',
-    '..koooooookkoowwwwwok.......',
-    '..koooooookooowwwwwok.......',
-    '..koooooooookooooooook......',
-    '..krroooookoooooooook.......',
-    '..krrroookkkkooooowwk.......',
-    '..krrroookwwkkoowwwwk.......',
-    '...krrrookwwwwwwwwwk........',
-    '....kkorrokwwwwwwkk.........',
-    '......kkkkkkkkkkkk..........',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
+    '..............nk.............',
+    '.............mnk.............',
+    '.mm........nnnck.............',
+    'nbmmb.....krbdck.............',
+    'ndcbrbnbbboordck.............',
+    'kdccrroooooooodkkkkkkkk......',
+    'klcdrooooooooorkrrooooobk....',
+    '.lolooooooooooonrroooooolk...',
+    '.kloooooooooooorbooooooool...',
+    '..booooooooooooorbooorooool..',
+    '..rooooooooooboooloorooooook.',
+    '.boooborooookbccdlrrooooooork',
+    'kroooonnoooooowcbrbloooooroob',
+    'kbcwwwdoooooowwnbnbbbrorrrook',
+    '..ndcwwwwdobdwgcwcoooorrooook',
+    '...kknbbwwwmngwwwwcoooooooorn',
+    '...nnnnbnkkknwwwwwcooooooorrn',
+    '...nnnnknnnnwwwwwwdooooooorb.',
+    '....kkk.nnngcccccccdooorrrb..',
+    '...........ndgbddddorrrrnb...',
+    '...............mknnnnnnk.....',
   ];
 
-  // 3. SLEEPY BEAR (34x30)
+  const FOX_BLANKET = [
+    '.......n...........nn.......',
+    '......nnm.........nnn.......',
+    '......gbmn.......knlb.......',
+    '......lwbnn.....nbncd.......',
+    '......nwdDDDrnDDRldcd.......',
+    '......ncdroooooooRcdd.......',
+    '......noRoooooooooAcR.......',
+    '......nRoooooooooooRn.......',
+    '......boooooooooooorn.......',
+    '......nooooooooooooor.......',
+    '.....boAnAoooorbRooook......',
+    '....nlooonoooDDAooooorn.....',
+    '....ndwcooooooooocwwcdk.....',
+    '.....ncwcDDAwwwwwwwwdAAn....',
+    '.....bnbwknwwwwwwwdnnAAn....',
+    '....nAAlndcccwwwcdbAYYAn....',
+    '....nYYAbblllcddlbYYYYAA....',
+    '...nlAYYYbldddllYYYYYAAAk...',
+    '...nAAYYYYAAlllYYYYYYYYAk...',
+    '...nYAAYYYAblYYYYYAAYYYAA...',
+    '..kYYYYYYYbYYYYYAAYYYYYAAk..',
+    '..kYYYYYYAYYYYAYYYYYYYYAAn..',
+    '..nAYYYYYbYYYYYYYYYYYYYAln..',
+    '.nAAYYYYYAYYoYYYYYYYYYYAlAb.',
+    'nAYAAYYYnYYYAYYYYYYYYYAAAAAn',
+    'nAYYYYAAnYYYAAAYYYYYAAAYYAAn',
+    'nAYYYoAAlAYYYAAAYoAAAYYAAAAn',
+    '.nAAYYYAADAAYYYYAAYYYYAAAAn.',
+    '...nlllllbnAAYYYYYYAAAlbbn..',
+    '............nnnnnnnnnn......',
+  ];
+
   const BEAR_IDLE = [
-    '............kkkk.....kkkk.........',
-    '...........kbbblkkkkkbbblk........',
-    '...........kbbbbbbbbbbbbbk........',
-    '..........kbbnbbbbbbbbbbblk.......',
-    '.........kbbbbbbbbbbbbbbbbk.......',
-    '........kbbbbbbbbbbbbbbbbbblk.....',
-    '........kbbbbbbbbbbbbbbkbbblk.....',
-    '........kbbbbbbbbbbbbbbbllllk.....',
-    '........kbbbbbbbbbbbbbbllllkk.....',
-    '.......kbbbbbbbbbbbbbbblllkkk.....',
-    '......kbbbbbbbbbbbbbbbbllllkk.....',
-    '.....kbbbbbbbbbbbbbbbbbbllllk.....',
-    '....kbnbbbbbbbbbbbbbbbbbbbkk......',
-    '...kbnbbbbbbbbbbbbbbbbbbblk.......',
-    '..kbnbbbbbbbbbbbbbbbbbbbblk.......',
-    '..kbnbbbbbbbbbbnbbbbbbbbllk.......',
-    '.kbbnbbbbbbbbbbnbbbbbbblllk.......',
-    '.kbnbbbbbbbbbbbnbbbbbbllllk.......',
-    '.kbnbbbbbbbbbbbnbbbbbbllllk.......',
-    '.kbnbbbbbbbbbbbnbbbbblllllk.......',
-    '.kbnbbbbbbbbbbbnbbbbblllllk.......',
-    '..kbnbbbbbbbbbbnbbbblllllkk.......',
-    '..kbnbbbbbbbbbbnbbbbllllkk........',
-    '...kbnbbbbbbnbbnbbbllllk..........',
-    '...kbbnnnnnnbbbnbbllllkk..........',
-    '....kbbnnnnnbbbbbkbblllk..........',
-    '....kbnbbbbbbbbbbkbbllkk..........',
-    '....kbnbbbbbbbbbkkbbbllk..........',
-    '.....kkkkkkkkkk..kkkkkkk..........',
-    '..................................',
+    '..........kkk..........kkk.',
+    '........kblllkkkkkkkk.bllb.',
+    '........llbblknbbbbbbnnbbbk',
+    '........llbblnblllllllbnnbk',
+    '........lbbnlllllllllllbnbk',
+    '........kbllllllllllllllbk.',
+    '.........kbllllllllllllllk.',
+    '......kkkblllllllllllllllbk',
+    '.....kkbnbllllbllllllbbbllk',
+    '....knblbbllllkblllllbkkllk',
+    '.bnknlllnbllllkllldddbnbllk',
+    'klnbllllbbllllllddbkklllllk',
+    'klkbllllbblllllldddkndllllk',
+    '.knllllllbblllllddddddlllnk',
+    '.kblllllllbbbllllllllllbbk.',
+    '.kbllllllllbbbllllllllbnn..',
+    '.knllllllllllnbbbbnbbkkkk..',
+    '.knblllllllllllbbbbbbbbbk..',
+    '.knllllblllllllbbbbbbbbb...',
+    '..nbllbnbbbblllbbbbbknbb...',
+    '..nbllbkknbblllbknnkknbn...',
+    '...nllbk..kblllkk..knbbn...',
+    '...nbllk..kbbllk...knnbbk..',
+    '...knnlk...kbblk...knnbbk..',
+    '....kkk.....kkk.....kkk....',
   ];
-  const BEAR_BREATHE = BEAR_IDLE.map((r, y) => y === 0 ? '..................................' : BEAR_IDLE[y - 1]);
-  const BEAR_BLINK = BEAR_IDLE.map((r, y) => y === 6 ? '........kbbbbbbbbbbbbbkkbblk......' : r);
-  const BEAR_DOZE = [
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '........kkkkkkkkkk................',
-    '......kkbbbbbbbbbbkk..kkk..kkk....',
-    '.....kbbbbbbbbbbbbbbkkbblkkbblk...',
-    '....kbbbbbbbbbbbbbbbbbbbbbbbbbk...',
-    '...kbnbbbbbbbbbbbbbbbbbbbbbbbbblk.',
-    '..kbnbbbbbbbbbbbbbbbbbbbbbbkbbllk.',
-    '..kbnbbbbbbbbbbbbbbbbbbbbbbklllwk.',
-    '..kbnbbbbbbbbbbbbbbbbbbbbbllllkkk.',
-    '..kbnbbbbbbbbbbbbbbbbbbbbbllllllk.',
-    '..kbnbbbbbbbbbbbbbbbbbbbbbbllllk..',
-    '..kbnbbbbbbbbbbbbbbbbbbbbbbbkk....',
-    '..kbnbbbbbbbbbbbbnbbbbbllllllkk...',
-    '..kbbnbbbbbbbbbbbnbbbbllllllllk...',
-    '...kbbnnnnnnnnbbbnbbbbllllllllk...',
-    '....kbbnnnnnnnbbbkkbbbblllllkk....',
-    '.....kkkkkkkkkkkk..kkkkkkkkkk.....',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-    '..................................',
-  ];
-  // Remove stray white highlight on sleeping bear nose -> solid cozy button nose
-  BEAR_DOZE[12] = '..kbnbbbbbbbbbbbbbbbbbbbbbbkllllk.';
-  BEAR_DOZE[13] = '..kbnbbbbbbbbbbbbbbbbbbbbbllllkkk.';
-  // Actually shift sleeping bear body down 5px so paws rest on the exact same ground line as BEAR_IDLE (row 28)!
-  {
-    const shifted = Array(5).fill('..................................').concat(BEAR_DOZE.slice(0, 25));
-    for (let i = 0; i < 30; i++) BEAR_DOZE[i] = shifted[i];
-  }
 
-  // 4. OWL (24x26)
-  const OWL_IDLE = [
-    '....kk............kk....',
-    '...kbbk..........kbbk...',
-    '...kblbk..kkkk..kblbk...',
-    '...kbbllkkbbbbkkllbbk...',
-    '....kbbllwwwwwwllbbk....',
-    '....kblwkkwwwwkkwlbk....',
-    '...kblwkaakwwkaakwlbk...',
-    '...kblwkakwkkwkakwlbk...',
-    '...kblwkaakwwkaakwlbk...',
-    '...kblwwkkwaakwkkwlbk...',
-    '...kblwwwwwkkwwwwwlbk...',
-    '...kbbwwwwwwwwwwwwbbk...',
-    '..kbnbkbbllwwllbbkbnbk..',
-    '..kbnbkblwwbbwwlbkbnbk..',
-    '..kbnbkbwbbllbbwbkbnbk..',
-    '..kbnbkblwwbbwwlbkbnbk..',
-    '..kbnbkbwbbllbbwbkbnbk..',
-    '...kbnkbllwwwwllbknbk...',
-    '...kbbkbbllwwllbbkbbk...',
-    '....kbkkbblwwlbbkkbk....',
-    '....kkkkbbllllbbkkkk....',
-    '.......kbbllllbbk.......',
-    '........kllkkllk........',
-    '.......kakk..kkak.......',
-    '.......kakk..kkak.......',
-    '.......kkkk..kkkk.......',
+  const BEAR_DOZE = [
+    '..............kk..............',
+    '............nlllk.............',
+    '..kk..kknnnkblbblk............',
+    '.bllnkblllllllbblk............',
+    'klbnllllllllllbbbkkkk.........',
+    'klnlllllllllllllknblllbk......',
+    '.nnlllllllllllllbbbllllbk.....',
+    '..bllllllllllllllblllllllb....',
+    '.nbllllllllllllllbbllllllbn...',
+    '.kllllllllblllllllblllllllb...',
+    '.klllnllllbkkbllllblllbllllk..',
+    '.klbkkdddddbbllllbbllbbllllb..',
+    '.kllldnkkdddllllbbllbblllllb..',
+    '.kbllllkndddlllbnlllbllllllbk.',
+    '..kblldlblddbbbnblllbllllllbkk',
+    '.bbnkkblddbkknbblllbnbllllbbkk',
+    'kbllllkkbnklllllllbnknlllbbbkk',
+    'kblllllbknlllllllbbkllllbbbk..',
+    '.nblllblnlbllllllbknbblbbbk...',
+    '..nnnnnk.nnbnbbnn...kkkkkk....',
   ];
-  const OWL_BLINK = OWL_IDLE.map((r, y) => {
-    if (y === 5) return '....kblwwwwwwwwwwlbk....';
-    if (y === 6) return '...kblwwwwwwwwwwwwlbk...';
-    if (y === 7) return '...kblwwkkkwwkkkwwlbk...';
-    if (y === 8) return '...kblwwwwkaakwwwwlbk...';
-    if (y === 9) return '...kblwwwwwkkwwwwwlbk...';
-    return r;
-  });
-  const OWL_DOZE = OWL_BLINK.slice();
+
+  const BEAR_BLANKET = [
+    '......kbbn.........nbbk.....',
+    '.....klbllnnnnnnnnkblllk....',
+    '.....nlbbblbllllllnbbnln....',
+    '.....nlbnbllllllllllbnbn....',
+    '.....nlblllllllllllllbb.....',
+    '......kllllllllllllllln.....',
+    '......nlllllllllllllllb.....',
+    '......nllllllllllllbllb.....',
+    '....knlllllkkllYddlknllk....',
+    '...kDblllllbbAdlkkbllllk....',
+    '...kDbbllllllYYdkklYlllk....',
+    '...DRbnblllllYYdbbYYlllnb...',
+    '...DRRnbbllllYlnlbbYllbbDk..',
+    '...brRRkbbllllYdYYdblbnRRk..',
+    '...kDRRRDknbblllllbbnlRRRk..',
+    '..kbDDRoRRDkkbbbbbbkbRRRbk..',
+    '..kDDDrRRRRRRDkknknRRRRDbn..',
+    '.kDrRrrDDRRRRRRlkbRRRRRDDDn.',
+    '.kDRRRRRDDDRRRRRlnRRRDDRrDD.',
+    '.kDrRoRRRrDDrDRRRRnRDDRRRrb.',
+    '.kDDRRoRrRRRRrDrRoDnDRRoRDD.',
+    'klDDRRRRRRRoRRrDDRRDDRRoRDDk',
+    'kRrDDRrRRRRRRRRRDRRRnrrrRDDk',
+    'klRRRDDDRRRRRRRRRDRRnDrrRDrn',
+    'kDDRRRDDDRRrrrDrRDRRnDDDRlDn',
+    'kDDDRrRlRRRDDDDRRDRRkDDRrDDk',
+    '.kbDDDDDrRRlDDDRDDDDnDDDDnk.',
+    '...nnnDDDDrDDllDDDDnnbbbk...',
+    '......nnnnnknkkkknb.........',
+  ];
+
+  const RAC_IDLE = [
+    '..kkkk.........kkk.........',
+    '..kssmkkkkkkkkkcck.........',
+    '..kdsmmmggggkksgsk.........',
+    '..kgsgmgggggggdmsk.........',
+    '...kmdggggggdddmsk.........',
+    '..kkswwsgggwwwcgkk.........',
+    '..mscgsgggcggdwsgk.........',
+    '..gcmkmmmmmkmmdccmm........',
+    'kgggmkmmmmmkmmmgscgm.......',
+    'ksmmmkmmmmmkmmmmscdm.......',
+    'kmmmmnwgkwwkmmmmmgmk...kkk.',
+    '.kmggcmkkwwwmmmggkk...kmmk.',
+    '..kkgcccccwwdddgk....kgmmmk',
+    '....mmggggggggmkk...kgssgmk',
+    '.....kmmmmggmmmkk...kssssmk',
+    '.....kgsssssggggk...kmmgddk',
+    '....kggsccssmggggkkngmmmggk',
+    '....kgmsccckmmmggkkkgdgmmmk',
+    '....kmgsccckkmgggkkmmgdmmk.',
+    '....kksscccmkmgggkmgmmgmk..',
+    '.....kddcccsmggggkmmmmmk...',
+    '....kgmmmcckgggggkkkkk.....',
+    '....kkkkkkkkkkkkk..........',
+  ];
+
+  const RAC_DOZE = [
+    '.............cgm.............',
+    '............wssg.............',
+    '...........sgmmg.............',
+    'kcws..mggggggkmg.............',
+    'ksmcgmgggggggggmmmgggggg.....',
+    'ksmmgggggggddssgmggggggggk...',
+    '.sgmgdsgggccsscsmmggggggggm..',
+    '..ggswwsggcmmmdccgmggggggggm.',
+    '..mscdgcsmmmmmmmdskggggggggm.',
+    '.kswdmmmmmmkkkmmmmmgmggggggm.',
+    '.mcgmmmkmmmmnmmmmmgkgggggggm.',
+    'msgmmkkkgggccmmmmgmkggggggnmm',
+    'msgmmmmgckkswwgmmgmkgggggmmmm',
+    '..gmmmgccggswgmgggmkmmmmkmggm',
+    '......gcccsmkmgggkkmmmmggmmgm',
+    '.......nmmkmggggkmggmmmgggmmm',
+    '.........mmmmggkmmgggmmgggmm.',
+    '.........mmmmmmmmmmgggmmggmm.',
+    '................mmmggmmmmmm..',
+    '...................gmm.mm....',
+  ];
+
+  const RAC_BLANKET = [
+    '......kk...................',
+    '.....scs..........Tcc......',
+    '.....smdgm......mTsms......',
+    '.....smmgggggggggdmms......',
+    '.....TmEdgggggggggmms......',
+    '......mccwgggscwcgggm......',
+    '.....gscmgsggsgmccggm......',
+    '.....ssmmmmmdmmmmscsg......',
+    '....Tsmmkkmmmmnmmmdwsm.....',
+    '...mgmmmkkmmmmkknmmgcsE....',
+    '....mmmmmgmkccmmmmmmmmk....',
+    '....mmmmswkkcccgmmmgmmEE...',
+    '...EEkggsccccccsggmmkEEE...',
+    '...ggTmmgsccccsggkmETggg...',
+    '...lGTgEmmgggggmmEgggggm...',
+    '...EgGggTmmmmmmmTTgglgEE...',
+    '..mEggGdTTEknTTTTglGEEEgg..',
+    '..EgTTTTggmTTTggddgTTgglg..',
+    '.gllgTTTgmgTTTggggTTTTgllm.',
+    '.glldGdgEmTTTEETTTTTlgllgE.',
+    '.gTTgldgmTTTETTTgTgGAlggEE.',
+    'ggTTTdgmgTTETggTlldTlgTgEmg',
+    'glgTTTgmTTgEgllgldgTTTTEElg',
+    'EglGTTEmTTgEgggTTgTTTgEglEE',
+    'mEggllEmETgEEggTTggggGGgEE.',
+    '.mEEEgEEmEEEEEggggGGgEEEEE.',
+    '..........EEEEgbEEEEEE.....',
+  ];
+
+  const OWL_IDLE = [
+    '.kk...........kk....',
+    '.blnnnnnnnnkknbb....',
+    '.kllllllllllblln....',
+    '.kbbllllllbbbbk.....',
+    '.nllcllllldddlbn....',
+    '.bccwcdblccccclb....',
+    'ndcdncclccbbccdbb...',
+    'nddklnccclmnlccbn...',
+    'nddkkbddclkkdccbn...',
+    'bdccldldlcllcccbn...',
+    'nlccccldlcccccbbk...',
+    '.klccclbccccdlbbk...',
+    '.nbllccccddbbbllbn..',
+    'nbbddcccccdlblllllk.',
+    'nlbcccccccclblllllk.',
+    'nbncdccdcdclblllllb.',
+    'nbncdccccdclbbblbbl.',
+    'knncccccccccnbbbblb.',
+    '.kndccccdcccnnllblbn',
+    '..kbdcccccccdnbllblb',
+    '...nlcddccdcdlbnnbbn',
+    '....nlddddddddlbkkn.',
+    '.....bblllblldbbbbk.',
+    '....klllknlbdn.knbb.',
+    '.....nnk..n.n...knn.',
+  ];
+
+  const OWL_DOZE = [
+    '.kn............b.....',
+    '.blkknlllbbnknbbk....',
+    '.blllllllllllllb.....',
+    '.kblllllllllllnk.....',
+    '.kbbbllllllbbbbb.....',
+    '.bdcccllllcccclbb....',
+    'nlcccccdcccccccllk...',
+    'ndcccccccccccccllk...',
+    'ndddcncbcddcldcblk...',
+    'blcdbdbYbclncccblk...',
+    'nbccccnlbccccclbb....',
+    '.klcccdbdccccdbbbn...',
+    '.kbbldcdccddlbbllb...',
+    'nbbldcccccdlbblllln..',
+    'nlncccccccccnllllll..',
+    'nbncdccccdccnllbllln.',
+    'nbncdccdcdccnllllbbb.',
+    'kbncccccccccnbbbblbn.',
+    '.nndccdcdcccdnbbbllb.',
+    '..nbdcccccccdlkblbbbk',
+    '...kldddccddddnnbbbnk',
+    '....kddddddddddlnknnk',
+    '.....kllldlllldnbbnk.',
+    '.....dllnnllllkknbbn.',
+    '.....bnn..bnbk...nnn.',
+  ];
+
+  const OWL_BLANKET = [
+    '..........nnnnnnnn..........',
+    '.........nGGGGGGGbn.........',
+    '......bkbGGnnnnnnGGnbn......',
+    '......bllnnlAAlllnnlln......',
+    '......nblllllAAlAllbnnn.....',
+    '....nbnbbbbbAAAlbbbbnGbn....',
+    '....bGnbdccdblllccclnlGn....',
+    '....GGbdccccdbdccccclnGb....',
+    '...nGblccccccdcccccclnGGn...',
+    '...nGblcnddbcccllcbclnGGn...',
+    '...bGblccnnclYlcnncclnGGn...',
+    '...bGbbdccccbAbcccccbnGGn...',
+    '...bGGnldcccbAbcccclnGGGn...',
+    '...nbGGnbddccdccdAbnGGGbn...',
+    '...nnGGGbbAddddllGGGGGbbbn..',
+    '..nbbbGGGGblAllbbGGGGbbAAn..',
+    '..bAAbbGGGGbbbGGGGGGbbAAAb..',
+    '..bAAAbbGGGbGGGGGbbGlAAYAb..',
+    '.nbAYAAllGbGGGGbblAAAAAYAb..',
+    '.nbAYYAAlnGGGGGlAAAAAYYAAbn.',
+    'nlllAAYAlnGGGlAAAAAAYAAAllln',
+    'nlAAAAAAbGGGbAAYAAAAAAAllAln',
+    'nlAAAAAAnGGblAAYAAAAAAllAAln',
+    'nlAAYAAlnGGbAAAAYYAAblAAAlln',
+    '.nlAAAAlnGGblAAAAAAAAAAAllb.',
+    '..bbllllbbGbblAAAAYYAAlllbn.',
+    '...nnbbbbnGGblllllllllbnn...',
+    '........nnnnnnnnnnnnnn......',
+  ];
+
+  // Aliases used by animation state
+  const BUNNY_BLINK = BUNNY_IDLE;
+  const BUNNY_EAR = BUNNY_IDLE;
+  const FOX_BLINK = FOX_IDLE;
+  const FOX_TAIL = FOX_IDLE;
+  const BEAR_BLINK = BEAR_IDLE;
+  const BEAR_BREATHE = BEAR_IDLE;
+  const RAC_BLINK = RAC_IDLE;
+  const RAC_TAIL = RAC_IDLE;
+  const RAC_SAD = RAC_IDLE;
+  const OWL_BLINK = OWL_DOZE;
+
   const OWL_FLY = [
     'kk..................kk..',
     'kbbk...kk....kk...kbbk..',
@@ -1332,119 +1528,7 @@
     '........kakk.kkak.......',
     '........kkkk.kkkk.......',
     '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
-    '........................',
   ];
-
-  // 5. RACCOON (28x26) — normal, devastated (burnt marshmallow!), blink, tail, doze
-  const RAC_IDLE = [
-    '....kk...kk.................',
-    '...kskk.kksk................',
-    '...kdgk.kgdk................',
-    '..kgsgk.kgsgk...............',
-    '..kgssggssggk...............',
-    '.kggssggggssgk..............',
-    '.kdddddkkdddddk.............',
-    'kdddwdkkdkdwdddk............',
-    'kdddsswwwwssdddk............',
-    '.kgsswwkkwwssgk.............',
-    '..ksswwwwwwssk..............',
-    '...kkggggggkk...kkk.........',
-    '...kggggggggk..kdddk........',
-    '..kgggggggggk..ksssk........',
-    '..kggssgggggk.kddddk........',
-    '.kggssssggggk.kssssk........',
-    '.kggssssggggk.kddddk........',
-    '.kdgssssggggk.ksssk.........',
-    '.kdgssssggggkkddddk.........',
-    '..kgssssggggkssssk..........',
-    '..kggssggggkddddk...........',
-    '..kddkggssgddddk............',
-    '..kddk.kddksssk.............',
-    '..kkkk.kkkkkkk..............',
-    '............................',
-    '............................',
-  ];
-  const RAC_BLINK = RAC_IDLE.map((r, y) => y === 7 ? 'kdddddgkkdgddddk............' : r);
-  const RAC_TAIL = RAC_IDLE.map((r, y) => {
-    if (y === 10) return '..ksswwwwwwssk...kkk........';
-    if (y === 11) return '...kkggggggkk...kdddk.......';
-    if (y === 12) return '...kggggggggk...ksssk.......';
-    if (y === 13) return '..kgggggggggk..kddddk.......';
-    if (y === 14) return '..kggssgggggk..kssssk.......';
-    if (y === 15) return '.kggssssggggk..kddddk.......';
-    return r;
-  });
-  const RAC_SAD = [
-    '............................',
-    '..kkk......kkk..............',
-    '.ksksk....ksksk.............',
-    '.kdgkggggggkgdk.............',
-    '..kgssggggssgk..............',
-    '.kggssggggssgk..............',
-    '.kdddddkkdddddk.............',
-    'kddkudkkdkdukddk............',
-    'kddusswwwwssuddk............',
-    '.kgsswwkkwwssgk.............',
-    '..ksswkkkkwssk..............',
-    '...kkggggggkk...............',
-    '...kggggggggk...kkkk........',
-    '..kgggggggggk..kdddk........',
-    '..kggssgggggk..ksssk........',
-    '.kggssssggggk.kddddk........',
-    '.kggssssggggk.kssssk........',
-    '.kdgssssggggk.kddddk........',
-    '.kdgssssggggkkssssk.........',
-    '..kgssssggggkddddk..........',
-    '..kggssggggkssskk...........',
-    '..kddkggssgdddk.............',
-    '..kddk.kddksssk.............',
-    '..kkkk.kkkkkkk..............',
-    '............................',
-    '............................',
-  ];
-  const RAC_DOZE = [
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '....kkkkkk...kk.............',
-    '...kskgggskksksk............',
-    '..kgssggggssgddk............',
-    '..kdddddkkdddddk............',
-    '.kdddddgkkdgddddk..kkkk.....',
-    '.kdddsswwwwssdddk.kddddk....',
-    '..ksswwkkkkwwssk..kssssk....',
-    '..kkggggggggggkk..kddddk....',
-    '..kggssssssssggk.kssssk.....',
-    '..kggssssssssggk.kddddk.....',
-    '..kdgssssggggggkkssssk......',
-    '..kdgsssgggggggkddddk.......',
-    '...kddkgggggggkssssk........',
-    '...kddkksssskkddddk.........',
-    '....kkkkkkk..kkkkk..........',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-  ];
-  // Align sleeping raccoon resting cleanly on the ground line (row 23)
-  {
-    const shifted = Array(2).fill('............................').concat(RAC_DOZE.slice(0, 24));
-    for (let i = 0; i < 26; i++) RAC_DOZE[i] = shifted[i];
-  }
 
   // 6. SECRET VISITOR: FROG WITH A TINY GUITAR (26x26, faces RIGHT)
   const FROG_IDLE = [
@@ -1858,7 +1942,7 @@
     {
       id: 'owl', name: 'Owl', threshold: 8, w: 24, h: 26,
       homeX: OWL_PERCH_X - 12, homeY: OWL_PERCH_Y - 24,
-      rainX: 64, rainY: 110, // perches cleanly on a dry wooden peg well below the mushroom cap!
+      rainX: 66, rainY: 108, // perches cleanly on a dry wooden peg well below the mushroom cap!
       startX: 206, startY: 22, curX: 206, curY: 22,
       present: false, leaving: false, arrived: false, dozing: false,
       fireSide: -1, icon: 'star', noteFreq: 440.00,
@@ -2535,11 +2619,7 @@
       let tx = a.leaving ? a.startX : (rainMode ? a.rainX : a.homeX);
       let ty = a.leaving ? a.startY : (rainMode ? a.rainY : a.homeY);
 
-      // Late at night when sleepy: fox scoots right over beside the bunny to drape its tail!
-      if (!a.leaving && !rainMode && lateNight && a.id === 'fox' && bunny.present && !bunny.leaving && a.dozing && bunny.dozing) {
-        tx = bunny.homeX + 18;
-        ty = bunny.homeY - 2;
-      }
+      // Late at night: each animal curls into its cozy wrapped blanket cleanly around the fire ring!
 
       const dx = tx - a.curX;
       const dy = ty - a.curY;
@@ -2587,8 +2667,8 @@
         marshWorldY = FIRE_CY - 16;
       } else {
         const bob = rac.dozing ? 3 : (rac.altFrames > 0 ? -1 : 0);
-        marshWorldX = Math.round(rac.curX) - 12;
-        marshWorldY = Math.round(rac.curY + rac.hopOffset) + 4 + bob + (rac.dozing ? 3 : 0);
+        marshWorldX = Math.round(rac.curX) - 11;
+        marshWorldY = Math.round(rac.curY + rac.hopOffset) + 7 + bob + (rac.dozing ? 3 : 0);
       }
     }
 
@@ -2918,9 +2998,7 @@
 
     // Special late-night scene: Fox drapes its big fluffy tail right over the sleeping bunny!
     const cuddleTail = !rainMode && isLateNightNow() && fox.present && bunny.present && !fox.leaving && !bunny.leaving && fox.dozing && bunny.dozing && fox.arrived && bunny.arrived;
-    if (cuddleTail) {
-      drawFoxTailOverBunny(bunny.curX + 2, bunny.curY + 12);
-    }
+    /* Wrapped blanket sprites sit side by side cleanly without clipping! */
 
     if (raccoon.present) drawAnimal(raccoon, hNorm);
     if (frog.present) drawAnimal(frog, hNorm);
@@ -3164,38 +3242,50 @@
 
   function drawAnimal(a, hNorm) {
     const warm = Math.min(1, hNorm * 1.05 + 0.15);
-    const ox = Math.round(a.curX), oy = Math.round(a.curY + a.hopOffset);
-    if (a.id !== 'owl') drawShadow(a.curX + a.w / 2, a.curY + a.h - 2, a.w * 0.38, 2.6);
+    const lateNight = !rainMode && isLateNightNow();
 
     let sprite;
-    if (a.id === 'bunny') sprite = a.dozing ? BUNNY_DOZE : (a.blinkFrames > 0 ? BUNNY_BLINK : (a.altFrames > 0 ? BUNNY_EAR : BUNNY_IDLE));
-    else if (a.id === 'fox') sprite = a.dozing ? FOX_DOZE : (a.blinkFrames > 0 ? FOX_BLINK : (a.altFrames > 0 ? FOX_TAIL : FOX_IDLE));
-    else if (a.id === 'bear') sprite = a.dozing ? BEAR_DOZE : (a.blinkFrames > 0 ? BEAR_BLINK : (a.altFrames > 0 ? BEAR_BREATHE : BEAR_IDLE));
-    else if (a.id === 'owl') sprite = !a.arrived ? OWL_FLY : (a.dozing ? OWL_DOZE : (a.blinkFrames > 0 ? OWL_BLINK : OWL_IDLE));
-    else if (a.id === 'raccoon') sprite = devastatedTimer > 0 ? RAC_SAD : (a.dozing ? RAC_DOZE : (a.blinkFrames > 0 ? RAC_BLINK : (a.altFrames > 0 ? RAC_TAIL : RAC_IDLE)));
-    else if (a.id === 'frog') sprite = a.blinkFrames > 0 ? FROG_BLINK : (a.altFrames > 0 ? FROG_STRUM : FROG_IDLE);
+    if (a.id === 'bunny') {
+      sprite = a.dozing ? (lateNight ? BUNNY_BLANKET : BUNNY_DOZE) : BUNNY_IDLE;
+    } else if (a.id === 'fox') {
+      sprite = a.dozing ? (lateNight ? FOX_BLANKET : FOX_DOZE) : FOX_IDLE;
+    } else if (a.id === 'bear') {
+      sprite = a.dozing ? (lateNight ? BEAR_BLANKET : BEAR_DOZE) : BEAR_IDLE;
+    } else if (a.id === 'owl') {
+      sprite = !a.arrived ? OWL_FLY : (a.dozing ? (lateNight ? OWL_BLANKET : OWL_DOZE) : (a.blinkFrames > 0 ? OWL_BLINK : OWL_IDLE));
+    } else if (a.id === 'raccoon') {
+      sprite = devastatedTimer > 0 ? RAC_SAD : (a.dozing ? (lateNight ? RAC_BLANKET : RAC_DOZE) : RAC_IDLE);
+    } else if (a.id === 'frog') {
+      sprite = a.blinkFrames > 0 ? FROG_BLINK : (a.altFrames > 0 ? FROG_STRUM : FROG_IDLE);
+    }
+
+    const sw = sprite[0].length;
+    const sh = sprite.length;
+    // Bottom-align every pose onto the exact ground line so Idle / Sleep / Blanket sit seamlessly!
+    const bob = (!a.dozing && a.arrived && a.altFrames > 0 && a.id !== 'owl' && a.id !== 'frog') ? -1 : 0;
+    const ox = Math.round(a.curX + (a.w - sw) / 2);
+    const oy = Math.round(a.curY + a.h - sh + a.hopOffset + bob);
+
+    if (a.id !== 'owl') {
+      drawShadow(a.curX + a.w / 2, a.curY + a.h - 1, Math.max(9, sw * 0.42), 2.5);
+    }
 
     drawSprite(sprite, ox, oy, a.fireSide, warm);
 
-    // Late-night cozy sleepy blankets (draped naturally over each sleeping animal's back!)
-    if (!rainMode && isLateNightNow() && a.dozing && a.arrived) {
-      if (a.id === 'bear') drawBlanket(ox + 4, oy + 14, 18, 10, C.blanketRed, C.cream);
-      else if (a.id === 'fox') drawBlanket(ox + 3, oy + 13, 10, 6, C.blanketTeal, C.blanketGold);
-      else if (a.id === 'raccoon') drawBlanket(ox + 2, oy + 16, 11, 6, C.blanketTeal, C.cream);
-      else if (a.id === 'owl') drawBlanket(ox + 5, oy + 14, 14, 6, C.blanketRed, C.blanketGold);
-      else if (a.id === 'frog') drawBlanket(ox + 3, oy + 13, 13, 7, C.blanketGold, C.cream);
+    // Subtle soft cozy blanket for the secret Frog at late night
+    if (a.id === 'frog' && lateNight && a.dozing && a.arrived) {
+      drawBlanket(ox + 3, oy + 14, 15, 7, C.blanketGold, C.cream);
     }
 
     // Raccoon roasting stick + live marshmallow!
     if (a.id === 'raccoon') {
-      const sx1 = ox + 4, sy1 = oy + 15 + (a.dozing ? 3 : 0);
+      const sx1 = ox + 4, sy1 = oy + sh - 9;
       const sx2 = marshWorldX, sy2 = marshWorldY;
       const steps = Math.max(1, Math.abs(sx2 - sx1), Math.abs(sy2 - sy1));
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         putPx(Math.round(sx1 + (sx2 - sx1) * t), Math.round(sy1 + (sy2 - sy1) * t), i % 3 === 0 ? C.barkMid : C.barkDark);
       }
-      // Marshmallow changes visually: cream -> golden amber -> crispy -> burnt charcoal!
       const cFill = roastState === 'burnt' || roastProgress >= 95 ? C.charcoal
         : (roastProgress >= 70 ? C.barkMid : (roastProgress >= 34 || roastState === 'golden' ? C.fireAmber : C.cream));
       const cSide = roastState === 'burnt' || roastProgress >= 95 ? C.emberDeep
@@ -3210,11 +3300,10 @@
       if (roastProgress >= 34 && roastProgress < 68 && (frameCount % 4 < 2)) {
         putPx(Math.round(sx2 - 3), Math.round(sy2 - 3), C.cream);
       }
-      // Devastated tears dripping off raccoon's face!
       if (devastatedTimer > 0) {
         const td = frameCount % 4;
-        putPx(ox + 3, oy + 9 + td, C.tearBlue);
-        putPx(ox + 12, oy + 9 + ((td + 2) % 4), C.tearBlue);
+        putPx(ox + 6, oy + 11 + td, C.tearBlue);
+        putPx(ox + 14, oy + 11 + ((td + 2) % 4), C.tearBlue);
       }
     }
   }
