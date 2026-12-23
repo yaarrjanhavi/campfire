@@ -1146,8 +1146,8 @@
     '.........kcwwwwwwwwwg.......',
     '.........bwwwwwwwwwwcm......',
     '.......nbcwwwwwwwwwwwd......',
-    '......bDbcwwwmnwwwwkdd......',
-    '.....nRDbcwwwmnwwwwkddn.....',
+    '......bDbcwwwwwwwwwwddd.....',
+    '.....nRDbcwwkkwwwwkkddn.....',
     '.....DRlbdwwwwwwwcwwwcb.....',
     '.....DRRDbcwwwwwwcwwwcb.....',
     '....krRRRDbcwwwwwwwwcbnn....',
@@ -1229,8 +1229,8 @@
     '......nRoooooooooooRn.......',
     '......boooooooooooorn.......',
     '......nooooooooooooor.......',
-    '.....boAnAoooorbRooook......',
-    '....nlooonoooDDAooooorn.....',
+    '.....boonooooooooonoook.....',
+    '....nloonnkooooonnoooorn....',
     '....ndwcooooooooocwwcdk.....',
     '.....ncwcDDAwwwwwwwwdAAn....',
     '.....bnbwknwwwwwwwdnnAAn....',
@@ -1311,8 +1311,8 @@
     '......kllllllllllllllln.....',
     '......nlllllllllllllllb.....',
     '......nllllllllllllbllb.....',
-    '....knlllllkkllYddlknllk....',
-    '...kDblllllbbAdlkkbllllk....',
+    '....knlllllkkllYddlkkllk....',
+    '...kDblllllbbAdllllblllk....',
     '...kDbbllllllYYdkklYlllk....',
     '...DRbnblllllYYdbbYYlllnb...',
     '...DRRnbbllllYlnlbbYllbbDk..',
@@ -1392,8 +1392,8 @@
     '......mccwgggscwcgggm......',
     '.....gscmgsggsgmccggm......',
     '.....ssmmmmmdmmmmscsg......',
-    '....Tsmmkkmmmmnmmmdwsm.....',
-    '...mgmmmkkmmmmkknmmgcsE....',
+    '....Tsmmmmmmmmmmmmdwsm.....',
+    '...mgmmmskgmmmmgskmgcsE....',
     '....mmmmmgmkccmmmmmmmmk....',
     '....mmmmswkkcccgmmmgmmEE...',
     '...EEkggsccccccsggmmkEEE...',
@@ -1884,6 +1884,7 @@
   const rainDrops = [];
   const rainRipples = [];
   const musicNotes = [];
+  const portals = [];
 
   for (let i = 0; i < 65; i++) {
     rainDrops.push({
@@ -2120,6 +2121,70 @@
     setTimeout(() => playSoftChime(261.63, 0.42), 180);
   }
 
+  function playPortalChime() {
+    if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
+    [523.25, 783.99, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => playSoftChime(f, 0.24), i * 38));
+  }
+
+  function triggerOwlTeleport(fromX, fromY, toX, toY, stayGone = false) {
+    const owl = ANIMALS.find(a => a.id === 'owl');
+    if (fromX !== null && fromY !== null) {
+      portals.push({ x: fromX + owl.w / 2, y: fromY + owl.h / 2, age: 0, maxAge: 14 });
+    }
+    if (!stayGone) {
+      owl.curX = toX;
+      owl.curY = toY;
+      owl.arrived = true;
+      owl.teleportHide = 3; // vanish into exit portal, pop out of arrival portal!
+      portals.push({ x: toX + owl.w / 2, y: toY + owl.h / 2, age: 0, maxAge: 16 });
+    } else {
+      owl.present = false;
+      owl.leaving = false;
+      owl.arrived = false;
+      owl.reaction = null;
+    }
+    playPortalChime();
+  }
+
+  function drawPortal(cx, cy, age, maxAge) {
+    const openT = Math.min(1, age / 3);
+    const closeT = age > maxAge - 5 ? Math.max(0, (maxAge - age) / 5) : 1;
+    const scale = Math.min(openT, closeT);
+    if (scale <= 0.08) return;
+    const rx = 11.5 * scale;
+    const ry = 14.5 * scale;
+    const minY = Math.round(cy - ry - 1), maxY = Math.round(cy + ry + 1);
+    const minX = Math.round(cx - rx - 1), maxX = Math.round(cx + rx + 1);
+
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const dx = (x - cx) / Math.max(0.5, rx);
+        const dy = (y - cy) / Math.max(0.5, ry);
+        const d = Math.hypot(dx, dy);
+        if (d > 1.05) continue;
+        // Swirl angle
+        const ang = Math.atan2(dy, dx) + frameCount * 0.65 - d * 3.2;
+        const swirl = (Math.sin(ang * 3) + 1) * 0.5;
+        if (d > 0.88) {
+          putPx(x, y, swirl > 0.4 ? C.cream : C.shinyTeal);
+        } else if (d > 0.62) {
+          putPx(x, y, ditherMix(C.teal, C.shinyTeal, 0.35 + swirl * 0.55, x, y));
+        } else if (d > 0.32) {
+          putPx(x, y, ditherMix(C.navy, C.teal, 0.35 + swirl * 0.45, x, y));
+        } else {
+          putPx(x, y, ditherMix(C.void, C.deepTeal, swirl * 0.45, x, y));
+        }
+      }
+    }
+    // Orbiting pixel sparkles around the portal rim!
+    for (let i = 0; i < 4; i++) {
+      const a = frameCount * 0.55 + i * (Math.PI / 2);
+      const sx = Math.round(cx + Math.cos(a) * (rx + 1.5));
+      const sy = Math.round(cy + Math.sin(a) * (ry + 1.2));
+      putPx(sx, sy, i % 2 === 0 ? C.cream : C.fireAmber);
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Helpers & UI Actions
   // ---------------------------------------------------------------------------
@@ -2276,12 +2341,22 @@
           a.present = true;
           a.leaving = false;
           a.dozing = false;
-          if (!a.arrived) { a.curX = a.startX; a.curY = a.startY; }
+          if (a.id === 'owl') {
+            const tx = rainMode ? a.rainX : a.homeX;
+            const ty = rainMode ? a.rainY : a.homeY;
+            triggerOwlTeleport(null, null, tx, ty, false);
+          } else {
+            if (!a.arrived) { a.curX = a.startX; a.curY = a.startY; }
+            setTimeout(() => playSoftChime(a.noteFreq), 220);
+          }
           setTempStatus(a.arriveMsg, 3200);
-          setTimeout(() => playSoftChime(a.noteFreq), 220);
         }
       } else if (a.present && !a.leaving) {
-        a.leaving = true; a.dozing = false; a.reaction = null;
+        if (a.id === 'owl') {
+          triggerOwlTeleport(a.curX, a.curY, null, null, true);
+        } else {
+          a.leaving = true; a.dozing = false; a.reaction = null;
+        }
       }
     }
   }
@@ -2320,6 +2395,12 @@
   function toggleRain() {
     ensureAudio();
     rainMode = !rainMode;
+    const owl = ANIMALS.find(a => a.id === 'owl');
+    if (owl && owl.present && !owl.leaving) {
+      const toX = rainMode ? owl.rainX : owl.homeX;
+      const toY = rainMode ? owl.rainY : owl.homeY;
+      triggerOwlTeleport(owl.curX, owl.curY, toX, toY, false);
+    }
     if (rainMode) {
       setTempStatus('Huddled under the mushroom', 3400);
       showHint('Tap rain again to clear the skies', 2400);
@@ -2745,6 +2826,11 @@
       n.y += n.vy; n.x += Math.sin(frameCount * 0.5 + i) * 0.45; n.life++;
       if (n.life >= n.maxLife) musicNotes.splice(i, 1);
     }
+    for (let i = portals.length - 1; i >= 0; i--) {
+      if (++portals[i].age >= portals[i].maxAge) portals.splice(i, 1);
+    }
+    const owlRef = ANIMALS.find(a => a.id === 'owl');
+    if (owlRef && owlRef.teleportHide > 0) owlRef.teleportHide--;
 
     if (frameCount % 6 === 0) refreshUI();
     renderNameBubbles();
@@ -3002,7 +3088,10 @@
 
     if (raccoon.present) drawAnimal(raccoon, hNorm);
     if (frog.present) drawAnimal(frog, hNorm);
-    if (owl.present) drawAnimal(owl, hNorm);
+    for (const p of portals) {
+      drawPortal(p.x, p.y, p.age, p.maxAge);
+    }
+    if (owl.present && !(owl.teleportHide > 0)) drawAnimal(owl, hNorm);
 
     // Musical notes drifting from Frog's guitar!
     for (const n of musicNotes) {
@@ -3252,7 +3341,7 @@
     } else if (a.id === 'bear') {
       sprite = a.dozing ? (lateNight ? BEAR_BLANKET : BEAR_DOZE) : BEAR_IDLE;
     } else if (a.id === 'owl') {
-      sprite = !a.arrived ? OWL_FLY : (a.dozing ? (lateNight ? OWL_BLANKET : OWL_DOZE) : (a.blinkFrames > 0 ? OWL_BLINK : OWL_IDLE));
+      sprite = a.dozing ? (lateNight ? OWL_BLANKET : OWL_DOZE) : (a.blinkFrames > 0 ? OWL_BLINK : OWL_IDLE);
     } else if (a.id === 'raccoon') {
       sprite = devastatedTimer > 0 ? RAC_SAD : (a.dozing ? (lateNight ? RAC_BLANKET : RAC_DOZE) : RAC_IDLE);
     } else if (a.id === 'frog') {
