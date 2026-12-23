@@ -9,11 +9,11 @@
     --page-bg: #cfd5cb;
     --card-shadow: 0 28px 60px rgba(15, 28, 36, 0.24), 0 8px 20px rgba(15, 28, 36, 0.14);
     --cream: #f7ecc8;
-    --cream-soft: rgba(247, 236, 200, 0.78);
+    --cream-soft: rgba(247, 236, 200, 0.82);
     --cream-dim: rgba(247, 236, 200, 0.45);
     --navy-ink: #0f1d2b;
     --btn-surface: rgba(247, 236, 200, 0.16);
-    --btn-surface-hover: rgba(247, 236, 200, 0.25);
+    --btn-surface-hover: rgba(247, 236, 200, 0.26);
     --ui-font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, "Nunito", "Comfortaa", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
 
@@ -36,6 +36,7 @@
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
+    transition: background-color 0.8s ease;
   }
 
   .widget-card {
@@ -46,7 +47,7 @@
     overflow: hidden;
     background: #09111a;
     box-shadow: var(--card-shadow);
-    touch-action: manipulation;
+    touch-action: none;
   }
 
   #scene {
@@ -60,70 +61,113 @@
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     cursor: pointer;
+    touch-action: none;
   }
 
-  /* Subtle glossy top inner lip to give the card physical object feel */
   .card-rim {
     position: absolute;
     inset: 0;
     border-radius: inherit;
     box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.14), inset 0 -1px 0 rgba(9, 17, 26, 0.4);
     pointer-events: none;
-    z-index: 4;
+    z-index: 6;
   }
 
-  /* Modern rounded UI overlay */
+  /* Dynamic HTML speech bubbles for animal names */
+  .bubble-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .name-tag {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    padding: 3px 8px 4px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--navy-ink);
+    font-size: clamp(10.5px, 2.3vw, 12px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(9, 17, 26, 0.38), 0 0 0 2px var(--navy-ink);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .name-tag::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    width: 8px;
+    height: 8px;
+    background: var(--cream);
+    transform: translateX(-50%) rotate(45deg);
+    box-shadow: 2px 2px 0 0 var(--navy-ink);
+    z-index: -1;
+  }
+
+  .name-tag.subtle {
+    font-size: clamp(9px, 1.9vw, 10.5px);
+    padding: 2px 6px;
+    opacity: 0.92;
+  }
+
+  /* Top HUD */
   .hud-top {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     width: 100%;
-    padding: clamp(20px, 5.2%, 30px) clamp(20px, 5.2%, 30px) 0;
+    padding: clamp(18px, 4.8%, 28px) clamp(18px, 4.8%, 28px) 0;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     pointer-events: none;
-    z-index: 3;
+    z-index: 4;
   }
 
   .title-block {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
   }
 
   .title {
     margin: 0;
-    font-size: clamp(24px, 6vw, 33px);
+    font-size: clamp(23px, 5.8vw, 32px);
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: -0.025em;
     color: var(--cream);
     white-space: nowrap;
-    text-shadow: 0 2px 10px rgba(9, 17, 26, 0.45);
+    text-shadow: 0 2px 10px rgba(9, 17, 26, 0.48);
   }
 
   .status {
     margin: 0;
-    font-size: clamp(13px, 2.9vw, 15.5px);
+    font-size: clamp(12.5px, 2.7vw, 15px);
     font-weight: 600;
     line-height: 1.25;
     color: var(--cream-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    text-shadow: 0 1px 8px rgba(9, 17, 26, 0.55);
-    transition: opacity 0.25s ease;
+    text-shadow: 0 1px 8px rgba(9, 17, 26, 0.58);
   }
 
   .controls-top {
     display: flex;
     align-items: center;
-    gap: clamp(7px, 1.6vw, 10px);
+    gap: clamp(6px, 1.5vw, 9px);
     pointer-events: auto;
     flex: 0 0 auto;
   }
@@ -142,7 +186,7 @@
   }
 
   button:focus-visible {
-    box-shadow: 0 0 0 3px rgba(245, 178, 72, 0.75);
+    box-shadow: 0 0 0 3px rgba(245, 178, 72, 0.8);
   }
 
   button:active:not(:disabled) {
@@ -150,8 +194,8 @@
   }
 
   .btn-undo {
-    width: clamp(38px, 8.2vw, 44px);
-    height: clamp(38px, 8.2vw, 44px);
+    width: clamp(36px, 7.6vw, 44px);
+    height: clamp(36px, 7.6vw, 44px);
     flex: 0 0 auto;
     border-radius: 999px;
     background: var(--btn-surface);
@@ -171,16 +215,16 @@
   }
 
   .btn-add {
-    height: clamp(38px, 8.2vw, 44px);
+    height: clamp(36px, 7.6vw, 44px);
     flex: 0 0 auto;
-    padding: 0 clamp(14px, 3vw, 20px);
+    padding: 0 clamp(13px, 2.8vw, 19px);
     border-radius: 999px;
     background: var(--cream);
     color: var(--navy-ink);
-    font-size: clamp(13px, 2.8vw, 15px);
+    font-size: clamp(12.5px, 2.7vw, 15px);
     font-weight: 800;
     letter-spacing: -0.01em;
-    gap: 6px;
+    gap: 5px;
     box-shadow: 0 6px 18px rgba(9, 17, 26, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     white-space: nowrap;
   }
@@ -190,111 +234,313 @@
     transform: translateY(-1px);
   }
 
-  .btn-add:active {
-    transform: scale(0.94);
-  }
-
-  .hud-bottom {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 0 clamp(18px, 4.8%, 26px) clamp(16px, 4.2%, 22px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    pointer-events: none;
-    z-index: 3;
-  }
-
-  .log-meter {
-    display: inline-flex;
-    align-items: center;
-    gap: clamp(6px, 1.6vw, 8px);
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: rgba(9, 17, 26, 0.42);
-    color: var(--cream-soft);
-    font-size: clamp(11.5px, 2.4vw, 13px);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .dots {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(247, 236, 200, 0.22);
-    transition: background-color 0.25s ease, transform 0.25s ease;
-  }
-
-  .dot.lit {
-    background: #e8762a;
-    transform: scale(1.1);
-  }
-
-  .dot.here {
-    background: #f5b248;
-  }
-
-  .btn-mute {
-    pointer-events: auto;
-    width: clamp(34px, 7vw, 38px);
-    height: clamp(34px, 7vw, 38px);
-    flex: 0 0 auto;
-    border-radius: 999px;
-    background: rgba(9, 17, 26, 0.42);
-    color: var(--cream-soft);
-    box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.12);
-  }
-
-  .btn-mute:hover {
-    background: rgba(247, 236, 200, 0.2);
-    color: var(--cream);
-  }
-
-  .btn-mute.muted {
-    color: var(--cream-dim);
-  }
-
-  .btn-undo svg,
-  .btn-mute svg {
-    width: 52%;
-    height: 52%;
-    display: block;
-  }
-
   .btn-add .plus {
     font-size: 1.15em;
     line-height: 1;
     margin-top: -1px;
   }
 
-  @media (max-width: 380px) {
-    .hud-top {
-      padding: 18px 18px 0;
-    }
-    .btn-add {
-      padding: 0 12px;
-      font-size: 13px;
-    }
-    .log-meter {
-      padding: 6px 10px;
-    }
+  /* Bottom HUD */
+  .hud-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 0 clamp(14px, 4%, 22px) clamp(14px, 3.8%, 20px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .bottom-left,
+  .bottom-right {
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, 1.2vw, 7px);
+    pointer-events: auto;
+  }
+
+  .log-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: clamp(32px, 6.8vw, 36px);
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(9, 17, 26, 0.48);
+    color: var(--cream-soft);
+    font-size: clamp(11px, 2.3vw, 12.5px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .dot {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 999px;
+    background: rgba(247, 236, 200, 0.24);
+    transition: background-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .dot.lit { background: #e8762a; transform: scale(1.08); }
+  .dot.here { background: #f5b248; }
+
+  .btn-jar {
+    position: relative;
+    height: clamp(32px, 6.8vw, 36px);
+    padding: 0 10px 0 8px;
+    border-radius: 999px;
+    background: rgba(9, 17, 26, 0.48);
+    color: var(--cream);
+    font-size: clamp(11px, 2.3vw, 12.5px);
+    font-weight: 700;
+    gap: 5px;
+    box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.14);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .btn-jar:hover {
+    background: rgba(247, 236, 200, 0.22);
+  }
+
+  .btn-jar.pop {
+    animation: jarPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes jarPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.18); background: rgba(245, 179, 72, 0.38); }
+    100% { transform: scale(1); }
+  }
+
+  .btn-icon {
+    width: clamp(32px, 6.8vw, 36px);
+    height: clamp(32px, 6.8vw, 36px);
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: rgba(9, 17, 26, 0.48);
+    color: var(--cream-soft);
+    box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.12);
+  }
+
+  .btn-icon:hover {
+    background: rgba(247, 236, 200, 0.22);
+    color: var(--cream);
+  }
+
+  .btn-icon.active {
+    background: var(--cream);
+    color: var(--navy-ink);
+    box-shadow: 0 3px 10px rgba(9, 17, 26, 0.32);
+  }
+
+  .btn-icon.muted {
+    color: var(--cream-dim);
+  }
+
+  .btn-undo svg,
+  .btn-icon svg {
+    width: 52%;
+    height: 52%;
+    display: block;
+  }
+
+  /* Compact Popover (for naming an animal OR viewing the Gift Jar!) */
+  .popover {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(58px, 14%, 72px);
+    transform: translateX(-50%) translateY(8px);
+    width: min(86%, 320px);
+    padding: 13px 14px;
+    border-radius: 20px;
+    background: rgba(15, 29, 43, 0.94);
+    color: var(--cream);
+    box-shadow: 0 14px 36px rgba(9, 17, 26, 0.55), inset 0 1px 0 rgba(247, 236, 200, 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 5;
+  }
+
+  .popover.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    gap: 8px;
+  }
+
+  .popover-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--cream);
+    letter-spacing: -0.01em;
+  }
+
+  .btn-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(247, 236, 200, 0.12);
+    color: var(--cream-soft);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+  }
+
+  .btn-close:hover {
+    background: rgba(247, 236, 200, 0.24);
+    color: var(--cream);
+  }
+
+  .name-form {
+    display: flex;
+    gap: 7px;
+  }
+
+  .name-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 2px solid rgba(247, 236, 200, 0.22);
+    background: rgba(247, 236, 200, 0.08);
+    color: var(--cream);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 700;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .name-input:focus {
+    border-color: #f5b248;
+    background: rgba(247, 236, 200, 0.14);
+  }
+
+  .name-input::placeholder {
+    color: rgba(247, 236, 200, 0.42);
+  }
+
+  .btn-save {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--navy-ink);
+    font-size: 13px;
+    font-weight: 800;
+    flex: 0 0 auto;
+  }
+
+  .jar-shelf {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .jar-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 12px;
+    background: rgba(247, 236, 200, 0.07);
+    text-align: center;
+  }
+
+  .jar-slot.empty {
+    opacity: 0.32;
+  }
+
+  .jar-slot canvas {
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+  }
+
+  .jar-slot span {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--cream-soft);
+    line-height: 1.1;
+  }
+
+  .jar-empty-msg {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--cream-dim);
+    text-align: center;
+  }
+
+  .tiny-hint {
+    position: absolute;
+    left: 50%;
+    top: clamp(72px, 16%, 90px);
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(9, 17, 26, 0.62);
+    color: var(--cream);
+    font-size: clamp(10.5px, 2.3vw, 12px);
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    z-index: 3;
+  }
+
+  .tiny-hint.show {
+    opacity: 1;
+  }
+
+  @media (max-width: 400px) {
+    .hud-top { padding: 15px 15px 0; }
+    .hud-bottom { padding: 0 11px 12px; }
+    .btn-add { padding: 0 11px; font-size: 12px; }
+    .log-meter { padding: 0 8px; font-size: 10.5px; }
+    .dots { gap: 2.5px; }
+    .dot { width: 4.5px; height: 4.5px; }
+    .btn-jar { padding: 0 8px 0 6px; }
   }
 </style>
 </head>
 <body>
   <main class="widget-card" aria-label="Interactive Campfire Widget">
-    <canvas id="scene" width="200" height="200" aria-label="Pixel art night campfire scene"></canvas>
+    <canvas id="scene" width="200" height="200" aria-label="Pixel art campfire scene"></canvas>
 
+    <!-- Crisp HTML speech bubbles layered over pixel animals -->
+    <div class="bubble-layer" id="bubbleLayer"></div>
+    <div class="tiny-hint" id="tinyHint"></div>
+
+    <!-- Top HUD -->
     <div class="hud-top">
       <div class="title-block">
         <h1 class="title">Campfire</h1>
@@ -314,29 +560,74 @@
       </div>
     </div>
 
+    <!-- Bottom HUD -->
     <div class="hud-bottom">
-      <div class="log-meter" id="logMeter" aria-live="polite">
-        <span class="dots" id="animalDots" aria-hidden="true">
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-        </span>
-        <span id="logCount">1 log</span>
+      <div class="bottom-left">
+        <div class="log-meter" id="logMeter" aria-live="polite">
+          <span class="dots" id="animalDots" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </span>
+          <span id="logCount">1</span>
+        </div>
+        <button class="btn-jar" id="jarBtn" type="button" aria-label="Open gift jar" title="Gift jar (G)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="8" y="3" width="8" height="3" rx="1" fill="#d0c6a6"/>
+            <path d="M7 8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2l1 10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3L7 8z" stroke="currentColor" stroke-width="2" fill="rgba(247,236,200,0.12)"/>
+            <g id="jarFillDots"></g>
+          </svg>
+          <span id="jarCount">0</span>
+        </button>
       </div>
-      <button class="btn-mute" id="muteBtn" type="button" aria-label="Mute campfire sound" title="Toggle sound (M)">
-        <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-          <line x1="22" y1="9" x2="16" y2="15" />
-          <line x1="16" y1="9" x2="22" y2="15" />
-        </svg>
-      </button>
+      <div class="bottom-right">
+        <button class="btn-icon" id="timeBtn" type="button" aria-label="Change time of day" title="Time of day: Auto (T)">
+          <svg id="timeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+        <button class="btn-icon" id="rainBtn" type="button" aria-label="Toggle rain" title="Toggle rain (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 14h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1.2A3.5 3.5 0 0 0 7 14z"/>
+            <line x1="8" y1="17" x2="7" y2="20"/>
+            <line x1="12" y1="17" x2="11" y2="20"/>
+            <line x1="16" y1="17" x2="15" y2="20"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="muteBtn" type="button" aria-label="Mute campfire sound" title="Toggle sound (M)">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Name Animal Popover -->
+    <div class="popover" id="namePopover" role="dialog" aria-label="Name animal">
+      <div class="popover-head">
+        <h2 class="popover-title" id="namePopoverTitle">Name your friend</h2>
+        <button class="btn-close" id="closeNameBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <form class="name-form" id="nameForm">
+        <input class="name-input" id="nameInput" type="text" maxlength="14" placeholder="Type here" autocomplete="off" />
+        <button class="btn-save" type="submit">Save</button>
+      </form>
+    </div>
+
+    <!-- Gift Jar Popover -->
+    <div class="popover" id="jarPopover" role="dialog" aria-label="Collected gifts jar">
+      <div class="popover-head">
+        <h2 class="popover-title" id="jarPopoverTitle">Gift jar (0)</h2>
+        <button class="btn-close" id="closeJarBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="jar-shelf" id="jarShelf"></div>
+      <p class="jar-empty-msg" id="jarEmptyMsg">Friends leave little treasures when the fire is warm.</p>
     </div>
 
     <div class="card-rim"></div>
@@ -357,18 +648,60 @@
   const imgData = ctx.createImageData(W, H);
   const px = imgData.data;
 
-  // UI elements
+  // UI Refs
   const statusText = document.getElementById('statusText');
   const logCountEl = document.getElementById('logCount');
   const animalDots = Array.from(document.querySelectorAll('#animalDots .dot'));
   const addBtn = document.getElementById('addBtn');
   const undoBtn = document.getElementById('undoBtn');
+  const jarBtn = document.getElementById('jarBtn');
+  const jarCountEl = document.getElementById('jarCount');
+  const jarFillDots = document.getElementById('jarFillDots');
+  const timeBtn = document.getElementById('timeBtn');
+  const timeIcon = document.getElementById('timeIcon');
+  const rainBtn = document.getElementById('rainBtn');
   const muteBtn = document.getElementById('muteBtn');
   const soundIconOn = document.getElementById('soundIconOn');
   const soundIconOff = document.getElementById('soundIconOff');
+  const bubbleLayer = document.getElementById('bubbleLayer');
+  const tinyHint = document.getElementById('tinyHint');
+
+  const namePopover = document.getElementById('namePopover');
+  const namePopoverTitle = document.getElementById('namePopoverTitle');
+  const nameForm = document.getElementById('nameForm');
+  const nameInput = document.getElementById('nameInput');
+  const closeNameBtn = document.getElementById('closeNameBtn');
+
+  const jarPopover = document.getElementById('jarPopover');
+  const jarPopoverTitle = document.getElementById('jarPopoverTitle');
+  const jarShelf = document.getElementById('jarShelf');
+  const jarEmptyMsg = document.getElementById('jarEmptyMsg');
+  const closeJarBtn = document.getElementById('closeJarBtn');
 
   // ---------------------------------------------------------------------------
-  // 8x8 Ordered Bayer Matrix (normalized 0..63 / 64)
+  // Persistent Storage (names, gift jar, secret frog unlock)
+  // ---------------------------------------------------------------------------
+  const STORAGE_KEY = 'campfire_widget_v2';
+  function loadSave() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch { return {}; }
+  }
+  function persistSave() {
+    try {
+      const names = {};
+      for (const a of ANIMALS) if (a.customName) names[a.id] = a.customName;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        names,
+        gifts: collectedGifts,
+        frogUnlocked
+      }));
+    } catch {}
+  }
+  const saved = loadSave();
+
+  // ---------------------------------------------------------------------------
+  // 8x8 Ordered Bayer Matrix
   // ---------------------------------------------------------------------------
   const BAYER8 = [
      0, 32,  8, 40,  2, 34, 10, 42,
@@ -380,52 +713,163 @@
     15, 47,  7, 39, 13, 45,  5, 37,
     63, 31, 55, 23, 61, 29, 53, 21
   ];
-
   function bayer(x, y) {
     return (BAYER8[((y & 7) << 3) | (x & 7)] + 0.5) / 64;
   }
 
   // ---------------------------------------------------------------------------
-  // Curated Limited Palette (navy, teal, muted forest green, cream, orange, red)
+  // Curated Limited Palette (+ harmonized accents for TOD, mushroom, frog, gifts)
   // ---------------------------------------------------------------------------
   const C = {
-    void:       [ 10,  18,  27], // 0  deepest ink / night outline
-    navy:       [ 16,  31,  45], // 1  upper night sky
-    deepTeal:   [ 23,  48,  60], // 2  mid sky, deep haze
-    teal:       [ 37,  73,  83], // 3  horizon sky, distant hill
-    mistTeal:   [ 61, 101, 105], // 4  moonlit haze, far peaks
-    sage:       [105, 137, 121], // 5  pale moonlit crest
+    void:       [ 10,  18,  27],
+    navy:       [ 16,  31,  45],
+    deepTeal:   [ 23,  48,  60],
+    teal:       [ 37,  73,  83],
+    mistTeal:   [ 61, 101, 105],
+    sage:       [105, 137, 121],
 
-    pineDark:   [ 14,  34,  32], // 6  foreground pine shadow
-    pineMid:    [ 25,  56,  47], // 7  pine body
-    forestDark: [ 22,  46,  38], // 8  unlit ground
-    forestMid:  [ 39,  71,  50], // 9  softly lit ground
-    forestLit:  [ 68,  98,  55], // 10 fire-lit mossy grass
-    forestGlow: [110, 120,  58], // 11 inner warm grass
+    // Morning soft pink/lavender
+    mornDeep:   [ 45,  44,  72],
+    mornMid:    [ 98,  72, 102],
+    mornRose:   [176, 108, 124],
+    mornPink:   [228, 158, 154],
+    mornPeach:  [248, 210, 188],
 
-    emberDeep:  [114,  30,  26], // 12 dark glowing coal / deep red ground bounce
-    fireRed:    [189,  56,  35], // 13 outer flame / warm red / heart
-    fireOrange: [233, 118,  41], // 14 mid flame / fox orange / strong glow
-    fireAmber:  [245, 179,  72], // 15 bright inner flame / toasted glow / owl eye
-    cream:      [247, 236, 200], // 16 moon / stars / flame core / bunny / UI
-    creamShade: [204, 194, 162], // 17 shaded cream / stone highlight
+    // Day soft sky
+    dayDeep:    [ 44,  88, 114],
+    dayMid:     [ 72, 128, 150],
+    dayLight:   [120, 170, 172],
+    dayMist:    [182, 208, 198],
 
-    barkDark:   [ 42,  29,  27], // 18 dark wood / raccoon mask / bear shadow
-    barkMid:    [ 84,  54,  40], // 19 logs / bear fur / owl brown / branch
-    barkLight:  [136,  90,  58], // 20 lit wood / bear muzzle / owl feathers
-    stoneDark:  [ 34,  46,  52], // 21 stone shadow
-    stoneMid:   [ 66,  86,  90], // 22 stone base
-    stoneLit:   [146, 116,  82], // 23 fire-lit stone edge
-    racDark:    [ 52,  62,  68], // 24 raccoon charcoal
-    racMid:     [110, 120, 118], // 25 raccoon body grey
-    racLight:   [176, 178, 162], // 26 raccoon light stripes/muzzle
+    // Sunset warm amber/coral
+    sunDeep:    [ 30,  31,  60],
+    sunPlum:    [ 78,  45,  76],
+    sunBerry:   [152,  64,  68],
+    sunCoral:   [218, 112,  66],
+    sunGold:    [244, 182,  96],
+
+    // Forest greens & cozy frog green
+    pineDark:   [ 14,  34,  32],
+    pineMid:    [ 25,  56,  47],
+    forestDark: [ 22,  46,  38],
+    forestMid:  [ 39,  71,  50],
+    forestLit:  [ 68,  98,  55],
+    forestGlow: [110, 120,  58],
+    frogDark:   [ 44,  92,  52],
+    frogMid:    [ 86, 148,  76],
+    frogLight:  [150, 202, 112],
+
+    // Fire & warm accents
+    emberDeep:  [114,  30,  26],
+    fireRed:    [189,  56,  35],
+    fireOrange: [233, 118,  41],
+    fireAmber:  [245, 179,  72],
+    cream:      [247, 236, 200],
+    creamShade: [204, 194, 162],
+
+    // Rain & storm
+    rainStreak: [192, 214, 210],
+    rainDim:    [ 92, 124, 132],
+
+    // Mushroom & cozy blanket accents
+    mushRed:    [176,  48,  42],
+    mushDark:   [118,  28,  28],
+    mushBright: [216,  74,  54],
+    blanketRed: [164,  62,  52],
+    blanketTeal:[ 54, 108, 114],
+    blanketGold:[214, 162,  78],
+
+    // Bark, stone, animals
+    barkDark:   [ 42,  29,  27],
+    barkMid:    [ 84,  54,  40],
+    barkLight:  [136,  90,  58],
+    stoneDark:  [ 34,  46,  52],
+    stoneMid:   [ 66,  86,  90],
+    stoneLit:   [146, 116,  82],
+    racDark:    [ 52,  62,  68],
+    racMid:     [110, 120, 118],
+    racLight:   [176, 178, 162],
+    charcoal:   [ 26,  24,  28],
+    tearBlue:   [152, 210, 230],
+    shinyTeal:  [104, 192, 196],
   };
 
-  const SKY_RAMP      = [C.void, C.navy, C.deepTeal, C.teal, C.mistTeal, C.sage];
-  const HILL_FAR_RAMP = [C.navy, C.deepTeal, C.teal, C.mistTeal, C.sage];
-  const HILL_MID_RAMP = [C.void, C.pineDark, C.deepTeal, C.teal];
-  const GROUND_RAMP   = [C.void, C.forestDark, C.forestMid, C.forestLit, C.forestGlow, C.fireOrange];
-  const GLOW_GROUND   = [C.forestDark, C.forestMid, C.forestLit, C.forestGlow, C.emberDeep, C.fireRed, C.fireOrange];
+  const TOD_CONFIGS = {
+    night: {
+      label: 'Night',
+      pageBg: '#cfd5cb',
+      skyRamp: [C.void, C.navy, C.deepTeal, C.teal, C.mistTeal],
+      hillFar: [C.navy, C.deepTeal, C.teal, C.mistTeal, C.sage],
+      hillMid: [C.void, C.pineDark, C.deepTeal, C.teal],
+      groundBase: C.forestDark,
+      stars: 1.0,
+      celestial: 'moon',
+      celX: 50, celY: 63, celR: 12,
+      lateNight: true,
+    },
+    morning: {
+      label: 'Morning',
+      pageBg: '#e4d5d2',
+      skyRamp: [C.mornDeep, C.mornMid, C.mornRose, C.mornPink, C.mornPeach],
+      hillFar: [C.mornMid, C.mornRose, C.mornPink, C.creamShade],
+      hillMid: [C.pineDark, C.mornDeep, C.mornMid, C.mornRose],
+      groundBase: [28, 54, 44],
+      stars: 0.15,
+      celestial: 'sun-low',
+      celX: 112, celY: 88, celR: 11,
+      lateNight: false,
+    },
+    day: {
+      label: 'Day',
+      pageBg: '#d4dfdc',
+      skyRamp: [C.dayDeep, C.dayMid, C.dayLight, C.dayMist, C.cream],
+      hillFar: [C.dayDeep, C.teal, C.mistTeal, C.sage, C.dayMist],
+      hillMid: [C.pineDark, C.pineMid, C.teal, C.sage],
+      groundBase: [34, 68, 48],
+      stars: 0,
+      celestial: 'sun-high',
+      celX: 56, celY: 56, celR: 11,
+      lateNight: false,
+    },
+    sunset: {
+      label: 'Sunset',
+      pageBg: '#e2cdc0',
+      skyRamp: [C.sunDeep, C.sunPlum, C.sunBerry, C.sunCoral, C.sunGold],
+      hillFar: [C.sunPlum, C.sunBerry, C.sunCoral, C.sunGold],
+      hillMid: [C.void, C.sunDeep, C.sunPlum, C.barkMid],
+      groundBase: [26, 48, 38],
+      stars: 0.35,
+      celestial: 'sun-set',
+      celX: 98, celY: 94, celR: 13,
+      lateNight: false,
+    },
+  };
+
+  const TOD_ORDER = ['auto', 'morning', 'day', 'sunset', 'night'];
+  let todOverride = 'auto';
+
+  function getAutoTod() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 10) return 'morning';
+    if (h >= 10 && h < 17) return 'day';
+    if (h >= 17 && h < 21) return 'sunset';
+    return 'night';
+  }
+
+  function isRealLateNight() {
+    const h = new Date().getHours();
+    return h >= 22 || h < 5;
+  }
+
+  function currentTodKey() {
+    return todOverride === 'auto' ? getAutoTod() : todOverride;
+  }
+
+  function isLateNightNow() {
+    if (todOverride === 'night') return true;
+    if (todOverride === 'auto') return isRealLateNight();
+    return false;
+  }
 
   function putPx(x, y, col) {
     if (x < 0 || x >= W || y < 0 || y >= H) return;
@@ -458,21 +902,19 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Scene Geometry (Precomputed Masks)
+  // Scene Geometry
   // ---------------------------------------------------------------------------
   const FIRE_CX = 100;
   const FIRE_CY = 148;
-  const MOON_X = 50;
-  const MOON_Y = 63;
-  const MOON_R = 12;
+  const OWL_PERCH_X = 160;
+  const OWL_PERCH_Y = 80;
 
-  // Heightmaps for layered hills (distant peaks inspired by cozy mountain ridges)
   const hillFarY = new Int16Array(W);
   const hillMidY = new Int16Array(W);
   const groundTopY = new Int16Array(W);
+  const fgRimY = new Int16Array(W);
 
   for (let x = 0; x < W; x++) {
-    // Distant mountain peaks
     const p1 = Math.max(0, 31 - Math.abs(x - 36) * 0.72);
     const p2 = Math.max(0, 36 - Math.abs(x - 94) * 0.68);
     const p3 = Math.max(0, 29 - Math.abs(x - 148) * 0.74);
@@ -480,34 +922,31 @@
     const rugged = Math.sin(x * 0.19) * 1.4 + Math.cos(x * 0.43) * 0.9;
     hillFarY[x] = Math.round(126 - Math.max(p1, p2, p3, p4) + rugged);
 
-    // Closer rolling woodland ridge
     const m1 = Math.sin(x * 0.036 + 0.4) * 7;
     const m2 = Math.cos(x * 0.088 - 0.5) * 3.5;
     hillMidY[x] = Math.round(117 + m1 + m2);
 
-    // Ground clearing starts gently curving down at sides
     const clearing = Math.pow((x - 100) / 100, 2) * 5;
     groundTopY[x] = Math.round(121 + Math.sin(x * 0.04) * 2.2 + clearing);
+
+    const edge = Math.pow(Math.abs(x - 100) / 100, 2.2) * 16;
+    const tufts = Math.sin(x * 0.25) * 1.4 + Math.cos(x * 0.62) * 1.0;
+    fgRimY[x] = Math.round(199 - edge - tufts - (hash2(x, 211) > 0.72 ? 3 : 0));
   }
 
-  // Stars in upper sky (avoiding moon & right branch)
   const STARS = [];
-  for (let i = 0; i < 62; i++) {
+  for (let i = 0; i < 64; i++) {
     const sx = Math.floor(hash2(i, 7) * 194) + 3;
-    const sy = Math.floor(hash2(i, 19) * 92) + 4;
-    const distMoon = Math.hypot(sx - MOON_X, sy - MOON_Y);
-    if (distMoon < 18) continue;
-    // Skip places deeply behind main left/right pine tips later by testing tree mask
+    const sy = Math.floor(hash2(i, 19) * 90) + 4;
+    if (Math.hypot(sx - 50, sy - 63) < 17) continue;
     STARS.push({
-      x: sx,
-      y: sy,
+      x: sx, y: sy,
       phase: hash2(i, 31) * 16,
       big: hash2(i, 47) > 0.78,
       rate: 0.35 + hash2(i, 59) * 0.75
     });
   }
 
-  // Pine tree definitions (flanking left & right framing the clearing)
   const PINES_BG = [
     { x:  44, base: 124, h: 30, w: 12, seed: 11 },
     { x:  58, base: 123, h: 20, w:  8, seed: 23 },
@@ -515,7 +954,6 @@
     { x: 154, base: 124, h: 34, w: 13, seed: 41 },
     { x: 170, base: 124, h: 22, w:  9, seed: 53 },
   ];
-
   const PINES_FG = [
     { x:   6, base: 138, h: 72, w: 23, seed: 101 },
     { x:  22, base: 133, h: 52, w: 17, seed: 107 },
@@ -524,21 +962,16 @@
     { x: 174, base: 134, h: 54, w: 18, seed: 131 },
   ];
 
-  // Pixel-mask buffer for pine trees (0 = none, 1 = bg, 2 = fg foliage, 3 = fg trunk)
   const pineMask = new Uint8Array(W * H);
   function stampPine(tree, isFg) {
     const topY = tree.base - tree.h;
-    // Trunk
     const trunkW = isFg ? 3 : 2;
     for (let y = tree.base - Math.round(tree.h * 0.28); y <= tree.base + 2; y++) {
       for (let dx = -Math.floor(trunkW / 2); dx <= Math.floor((trunkW - 1) / 2); dx++) {
         const tx = tree.x + dx;
-        if (tx >= 0 && tx < W && y >= 0 && y < H) {
-          pineMask[y * W + tx] = isFg ? 3 : 1;
-        }
+        if (tx >= 0 && tx < W && y >= 0 && y < H) pineMask[y * W + tx] = isFg ? 3 : 1;
       }
     }
-    // Layered triangular boughs
     const tiers = isFg ? 5 : 4;
     for (let t = 0; t < tiers; t++) {
       const f0 = t / tiers;
@@ -548,16 +981,11 @@
       const hSpan = Math.max(1, tierBot - tierTop);
       for (let y = tierTop; y <= tierBot; y++) {
         const frac = (y - tierTop) / hSpan;
-        let halfW = Math.round(frac * tierW);
-        // Slightly jagged needle silhouette
-        const jag = (hash2(y, tree.seed + t * 13) - 0.35) * 2.6;
-        halfW = Math.max(0, Math.round(halfW + jag * frac));
+        let halfW = Math.max(0, Math.round(frac * tierW + (hash2(y, tree.seed + t * 13) - 0.35) * 2.6 * frac));
         for (let dx = -halfW; dx <= halfW; dx++) {
           const tx = tree.x + dx;
-          if (tx >= 0 && tx < W && y >= 0 && y < H) {
-            if (isFg || pineMask[y * W + tx] === 0) {
-              pineMask[y * W + tx] = isFg ? 2 : 1;
-            }
+          if (tx >= 0 && tx < W && y >= 0 && y < H && (isFg || pineMask[y * W + tx] === 0)) {
+            pineMask[y * W + tx] = isFg ? 2 : 1;
           }
         }
       }
@@ -566,76 +994,53 @@
   PINES_BG.forEach(t => stampPine(t, false));
   PINES_FG.forEach(t => stampPine(t, true));
 
-  // Sturdy owl branch extending from right pine into upper-right sky
-  const branchMask = new Uint8Array(W * H); // 1 = dark bark, 2 = top bark, 3 = pine twig
-  const OWL_PERCH_X = 160;
-  const OWL_PERCH_Y = 80;
+  // Owl branch
+  const branchMask = new Uint8Array(W * H);
   for (let x = 144; x < W; x++) {
     const t = (x - 144) / (W - 144);
     const cy = Math.round(79.5 + t * 5.2 + Math.sin(t * 4.2) * 0.8);
     const thick = t < 0.25 ? 2 : (t < 0.65 ? 3 : 4);
     for (let dy = 0; dy < thick; dy++) {
       const y = cy + dy;
-      if (y >= 0 && y < H) {
-        branchMask[y * W + x] = dy === 0 ? 2 : 1;
-      }
+      if (y >= 0 && y < H) branchMask[y * W + x] = dy === 0 ? 2 : 1;
     }
-    // Small upward twig fork near the left tip
     if (x >= 145 && x <= 149) {
       const ty = cy - (149 - x);
       if (ty >= 0 && ty < H) branchMask[ty * W + x] = 1;
     }
-    // Hanging pine needle tufts along the outer half
     if (x >= 173 && x % 3 === 0) {
       const len = 3 + ((x * 7) % 4);
       for (let d = 1; d <= len; d++) {
         const y = cy + thick - 1 + d;
-        if (y >= 0 && y < H && x + (d >> 1) < W) {
-          branchMask[y * W + (x + (d >> 1) - 1)] = 3;
-        }
+        if (y >= 0 && y < H && x + (d >> 1) < W) branchMask[y * W + (x + (d >> 1) - 1)] = 3;
       }
     }
   }
 
-  // Stone ring around the campfire (ellipse centered at FIRE_CX, FIRE_CY)
+  // Stone ring
   const STONES = [];
-  const stoneCount = 12;
-  for (let i = 0; i < stoneCount; i++) {
-    const ang = (i / stoneCount) * Math.PI * 2 + 0.14;
-    const rx = 18.5;
-    const ry = 6.2;
-    const sx = Math.round(FIRE_CX + Math.cos(ang) * rx);
-    const sy = Math.round(FIRE_CY + 1 + Math.sin(ang) * ry);
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2 + 0.14;
     STONES.push({
-      x: sx,
-      y: sy,
+      x: Math.round(FIRE_CX + Math.cos(ang) * 18.5),
+      y: Math.round(FIRE_CY + 1 + Math.sin(ang) * 6.2),
       w: i % 3 === 0 ? 7 : 6,
       h: i % 2 === 0 ? 5 : 4,
-      front: Math.sin(ang) > 0,
-      seed: i * 17 + 3
+      front: Math.sin(ang) > 0
     });
   }
   STONES.sort((a, b) => a.y - b.y);
 
-  // Small grass tufts scattered around the clearing
   const TUFTS = [];
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 40; i++) {
     const tx = Math.floor(hash2(i, 91) * 184) + 8;
     const ty = Math.floor(hash2(i, 103) * 58) + 126;
     if (Math.hypot((tx - FIRE_CX) / 28, (ty - FIRE_CY) / 14) < 1) continue;
     TUFTS.push({ x: tx, y: ty, tall: hash2(i, 117) > 0.55 });
   }
 
-  // Subtle dark foreground grass/shrub silhouettes framing bottom edge (Glen Orrin feel)
-  const fgRimY = new Int16Array(W);
-  for (let x = 0; x < W; x++) {
-    const edge = Math.pow(Math.abs(x - 100) / 100, 2.2) * 16;
-    const tufts = Math.sin(x * 0.25) * 1.4 + Math.cos(x * 0.62) * 1.0;
-    fgRimY[x] = Math.round(199 - edge - tufts - (hash2(x, 211) > 0.72 ? 3 : 0));
-  }
-
   // ---------------------------------------------------------------------------
-  // Hand-Crafted Pixel Sprites (all >= 20x20 pixels!)
+  // Pixel Sprites (all >= 24x24)
   // ---------------------------------------------------------------------------
   const SPRITE_PAL = {
     '.': null,
@@ -654,14 +1059,18 @@
     'd': C.racDark,
     't': C.teal,
     'm': C.stoneMid,
+    'q': C.frogDark,
+    'f': C.frogMid,
+    'p': C.frogLight,
+    'u': C.tearBlue,
+    'z': C.charcoal,
+    'x': C.shinyTeal,
+    'v': C.blanketRed,
+    'h': C.blanketTeal,
+    'y': C.blanketGold,
   };
 
-  // Helper to mirror a sprite horizontally
-  function mirrorSprite(rows) {
-    return rows.map(row => row.split('').reverse().join(''));
-  }
-
-  // --- 1. BUNNY (24x24, faces RIGHT) ---
+  // 1. BUNNY (24x24)
   const BUNNY_IDLE = [
     '.....kk...kk............',
     '....kwwk.kwwk...........',
@@ -688,9 +1097,7 @@
     '......kkkkkkkwwk........',
     '............kkkk........',
   ];
-  const BUNNY_BLINK = BUNNY_IDLE.map((r, y) =>
-    y === 9 ? '....kwwwwwkkwk..........' : r
-  );
+  const BUNNY_BLINK = BUNNY_IDLE.map((r, y) => y === 9 ? '....kwwwwwkkwk..........' : r);
   const BUNNY_EAR = BUNNY_IDLE.map((r, y) => {
     if (y === 0) return '....kk....kk............';
     if (y === 1) return '...kwwk..kwwk...........';
@@ -707,25 +1114,25 @@
     '........................',
     '........................',
     '........................',
-    '........................',
-    '...kkkkk..kkkk..........',
-    '..kwwwwk.kwwwwk.........',
-    '..kwrrwkkkwwwwk.........',
-    '...kwwwwwwwwwwwk........',
-    '....kwwwwwwwwwwwk.......',
-    '...kccwwwwwwkwwrk.......',
-    '..kccwwwwwwwwwwwk.......',
-    '.kwwkcwwwwwwwwwwk.......',
-    'kwwwkcwwwwwwwwwwk.......',
+    '.....kkkkkk.............',
+    '....kwwwwcckk...........',
+    '...kwwrrwwcckkkkk.......',
+    '..kwwrrwwwwwwwwwk.......',
+    '..kwwwwwwwwwwwwwwk......',
+    '..kccwwwwwwwwwkwwk......',
+    '..kccwwwwwwwwwwkwk......',
+    '.kwwkcwwwwwwwwwwwk......',
+    'kwwwkcwwwwwwwwwwrk......',
+    'kwwwkcwwwwwwwwwwwk......',
     '.kwwkccwwwwwwwwwk.......',
-    '..kk.kccwwwwwwwwk.......',
-    '......kccwwwwwwk........',
-    '.......kkkkkkkkk........',
+    '..kk.kccwwwwwwwk........',
+    '......kkkkkkkkkk........',
+    '........................',
     '........................',
     '........................',
   ];
 
-  // --- 2. FOX (28x26, faces LEFT, bushy tail flicking right) ---
+  // 2. FOX (28x26)
   const FOX_IDLE = [
     '....kk...kk.................',
     '...kddk.kddk................',
@@ -754,10 +1161,7 @@
     '.....kkkk.kkkk..............',
     '............................',
   ];
-  const FOX_BLINK = FOX_IDLE.map((r, y) =>
-    y === 6 ? '.koolkoollkook..............'.replace(/l/g, 'k') : r
-  );
-  // Subtle bushy tail flick frame (shifts tip slightly right/up)
+  const FOX_BLINK = FOX_IDLE.map((r, y) => y === 6 ? '.kookkookkook...............' : r);
   const FOX_TAIL = FOX_IDLE.map((r, y) => {
     if (y === 11) return '....kooowwwok.......kkkk....';
     if (y === 12) return '....koowwwwok......kwwwwk...';
@@ -777,28 +1181,28 @@
     '............................',
     '............................',
     '............................',
+    '........kkkkk..kk...........',
+    '.......kddooookddk..........',
+    '......koooooookdwk..........',
+    '.....kooooooooookok.........',
+    '....kkooooookoowook.........',
+    '...kooooookkkoowwwwk........',
+    '..koooooookkoowwwwwok.......',
+    '..koooooookooowwwwwok.......',
+    '..koooooooookooooooook......',
+    '..krroooookoooooooook.......',
+    '..krrroookkkkooooowwk.......',
+    '..krrroookwwkkoowwwwk.......',
+    '...krrrookwwwwwwwwwk........',
+    '....kkorrokwwwwwwkk.........',
+    '......kkkkkkkkkkkk..........',
     '............................',
-    '............................',
-    '............................',
-    '......kk...kk...............',
-    '.....kddk.kddk..............',
-    '....koowkkoowk..............',
-    '...kooooooooook..kkkkkk.....',
-    '..koooowwwwooookkwwwwwwk....',
-    '.kkooookwwkoooookoowwwwk....',
-    '..kwwwoowwwwwookooooooook...',
-    '..kwwwwwwwwwoookooooooook...',
-    '...krrkoowwwwookooooooook...',
-    '...krrroooowwookoooooook....',
-    '....krroooooooookoooook.....',
-    '.....kddkoooooookoookk......',
-    '.....kkkk.kkkkkkkkkk........',
     '............................',
     '............................',
     '............................',
   ];
 
-  // --- 3. SLEEPY BEAR (34x30, faces RIGHT) ---
+  // 3. SLEEPY BEAR (34x30)
   const BEAR_IDLE = [
     '............kkkk.....kkkk.........',
     '...........kbbblkkkkkbbblk........',
@@ -831,13 +1235,8 @@
     '.....kkkkkkkkkk..kkkkkkk..........',
     '..................................',
   ];
-  const BEAR_BREATHE = BEAR_IDLE.map((r, y) => {
-    if (y === 0) return '..................................';
-    return BEAR_IDLE[y - 1];
-  });
-  const BEAR_BLINK = BEAR_IDLE.map((r, y) =>
-    y === 6 ? '........kbbbbbbbbbbbbbkkbblk......' : r
-  );
+  const BEAR_BREATHE = BEAR_IDLE.map((r, y) => y === 0 ? '..................................' : BEAR_IDLE[y - 1]);
+  const BEAR_BLINK = BEAR_IDLE.map((r, y) => y === 6 ? '........kbbbbbbbbbbbbbkkbblk......' : r);
   const BEAR_DOZE = [
     '..................................',
     '..................................',
@@ -845,37 +1244,41 @@
     '..................................',
     '..................................',
     '..................................',
+    '........kkkkkkkkkk................',
+    '......kkbbbbbbbbbbkk..kkk..kkk....',
+    '.....kbbbbbbbbbbbbbbkkbblkkbblk...',
+    '....kbbbbbbbbbbbbbbbbbbbbbbbbbk...',
+    '...kbnbbbbbbbbbbbbbbbbbbbbbbbbblk.',
+    '..kbnbbbbbbbbbbbbbbbbbbbbbbkbbllk.',
+    '..kbnbbbbbbbbbbbbbbbbbbbbbbklllwk.',
+    '..kbnbbbbbbbbbbbbbbbbbbbbbllllkkk.',
+    '..kbnbbbbbbbbbbbbbbbbbbbbbllllllk.',
+    '..kbnbbbbbbbbbbbbbbbbbbbbbbllllk..',
+    '..kbnbbbbbbbbbbbbbbbbbbbbbbbkk....',
+    '..kbnbbbbbbbbbbbbnbbbbbllllllkk...',
+    '..kbbnbbbbbbbbbbbnbbbbllllllllk...',
+    '...kbbnnnnnnnnbbbnbbbbllllllllk...',
+    '....kbbnnnnnnnbbbkkbbbblllllkk....',
+    '.....kkkkkkkkkkkk..kkkkkkkkkk.....',
     '..................................',
-    '.............kkkk...kkkk..........',
-    '............kbbblkkkbbblk.........',
-    '...........kbbbbbbbbbbbbbk........',
-    '..........kbbnbbbbbbbbbbbblk......',
-    '.........kbbbbbbbbbbbbbbbbllk.....',
-    '........kbnbbbbbbbbbbkbbblwlk.....',
-    '.......kbnbbbbbbbbbbbkkblllkk.....',
-    '......kbnbbbbbbbbbbbbbbllwwkk.....',
-    '.....kbnbbbbbbbbbbbbbbbbllllk.....',
-    '....kbnbbbbbbbbbbbbbbbbbbbkk......',
-    '...kbnbbbbbbbbbbbbbbbbbbbblk......',
-    '..kbnbbbbbbbbbbnbbbbbbbblllk......',
-    '..kbnbbbbbbbbbbnbbbbbbbllllk......',
-    '..kbnbbbbbbbbbbnbbbbbblllllk......',
-    '...kbnbbbbbbbbbnbbbbbllllllk......',
-    '...kbnbbbbbbnbbnbbbbllllllk.......',
-    '....kbnbbnnnnbbnbbbllllllkk.......',
-    '....kbbnnnnnbbbbkbblllllkk........',
-    '.....kbbnnnnbbbbkbbllllkk.........',
-    '.....kbnbbbbbbbbkbbbllkk..........',
-    '......kkkkkkkkkkkkkkkkk...........',
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
     '..................................',
     '..................................',
   ];
-  // Fix sleepy bear doze snout (warm tan + dark button nose, no white tooth!)
-  BEAR_DOZE[12] = '........kbnbbbbbbbbbbkbbllllk.....';
-  BEAR_DOZE[13] = '.......kbnbbbbbbbbbbbkkblllkk.....';
-  BEAR_DOZE[14] = '......kbnbbbbbbbbbbbbbbllllkk.....';
+  // Remove stray white highlight on sleeping bear nose -> solid cozy button nose
+  BEAR_DOZE[12] = '..kbnbbbbbbbbbbbbbbbbbbbbbbkllllk.';
+  BEAR_DOZE[13] = '..kbnbbbbbbbbbbbbbbbbbbbbbllllkkk.';
+  // Actually shift sleeping bear body down 5px so paws rest on the exact same ground line as BEAR_IDLE (row 28)!
+  {
+    const shifted = Array(5).fill('..................................').concat(BEAR_DOZE.slice(0, 25));
+    for (let i = 0; i < 30; i++) BEAR_DOZE[i] = shifted[i];
+  }
 
-  // --- 4. OWL (24x26, perched on branch facing viewer/fire) ---
+  // 4. OWL (24x26)
   const OWL_IDLE = [
     '....kk............kk....',
     '...kbbk..........kbbk...',
@@ -913,7 +1316,6 @@
     return r;
   });
   const OWL_DOZE = OWL_BLINK.slice();
-  // Flying swoop frame for owl arriving onto branch!
   const OWL_FLY = [
     'kk..................kk..',
     'kbbk...kk....kk...kbbk..',
@@ -943,7 +1345,7 @@
     '........................',
   ];
 
-  // --- 5. RACCOON with MARSHMALLOW on a stick (28x26 body, stick drawn dynamically!) ---
+  // 5. RACCOON (28x26) — normal, devastated (burnt marshmallow!), blink, tail, doze
   const RAC_IDLE = [
     '....kk...kk.................',
     '...kskk.kksk................',
@@ -972,9 +1374,7 @@
     '............................',
     '............................',
   ];
-  const RAC_BLINK = RAC_IDLE.map((r, y) =>
-    y === 7 ? 'kdddddgkkdgddddk............' : r
-  );
+  const RAC_BLINK = RAC_IDLE.map((r, y) => y === 7 ? 'kdddddgkkdgddddk............' : r);
   const RAC_TAIL = RAC_IDLE.map((r, y) => {
     if (y === 10) return '..ksswwwwwwssk...kkk........';
     if (y === 11) return '...kkggggggkk...kdddk.......';
@@ -984,6 +1384,34 @@
     if (y === 15) return '.kggssssggggk..kddddk.......';
     return r;
   });
+  const RAC_SAD = [
+    '............................',
+    '..kkk......kkk..............',
+    '.ksksk....ksksk.............',
+    '.kdgkggggggkgdk.............',
+    '..kgssggggssgk..............',
+    '.kggssggggssgk..............',
+    '.kdddddkkdddddk.............',
+    'kddkudkkdkdukddk............',
+    'kddusswwwwssuddk............',
+    '.kgsswwkkwwssgk.............',
+    '..ksswkkkkwssk..............',
+    '...kkggggggkk...............',
+    '...kggggggggk...kkkk........',
+    '..kgggggggggk..kdddk........',
+    '..kggssgggggk..ksssk........',
+    '.kggssssggggk.kddddk........',
+    '.kggssssggggk.kssssk........',
+    '.kdgssssggggk.kddddk........',
+    '.kdgssssggggkkssssk.........',
+    '..kgssssggggkddddk..........',
+    '..kggssggggkssskk...........',
+    '..kddkggssgdddk.............',
+    '..kddk.kddksssk.............',
+    '..kkkk.kkkkkkk..............',
+    '............................',
+    '............................',
+  ];
   const RAC_DOZE = [
     '............................',
     '............................',
@@ -992,29 +1420,240 @@
     '............................',
     '............................',
     '............................',
+    '....kkkkkk...kk.............',
+    '...kskgggskksksk............',
+    '..kgssggggssgddk............',
+    '..kdddddkkdddddk............',
+    '.kdddddgkkdgddddk..kkkk.....',
+    '.kdddsswwwwssdddk.kddddk....',
+    '..ksswwkkkkwwssk..kssssk....',
+    '..kkggggggggggkk..kddddk....',
+    '..kggssssssssggk.kssssk.....',
+    '..kggssssssssggk.kddddk.....',
+    '..kdgssssggggggkkssssk......',
+    '..kdgsssgggggggkddddk.......',
+    '...kddkgggggggkssssk........',
+    '...kddkksssskkddddk.........',
+    '....kkkkkkk..kkkkk..........',
     '............................',
-    '............................',
-    '.....kk...kk................',
-    '....kskk.kksk...............',
-    '...kgsggggsgk...kkkk........',
-    '..kggssggggsgk.kdddk........',
-    '.kdddddkkdddddkksssk........',
-    'kdddddgkkdgddddkdddk........',
-    'kdddsswwwwssdddksssk........',
-    '.ksswwkkkkwwsskkdddk........',
-    '..kggggggggggkkssssk........',
-    '..kggssssggggkddddk.........',
-    '..kdgssssggggksssk..........',
-    '...kdgsssgggkddddk..........',
-    '....kddkggkkssskk...........',
-    '....kkkk.kkkkkk.............',
     '............................',
     '............................',
     '............................',
   ];
+  // Align sleeping raccoon resting cleanly on the ground line (row 23)
+  {
+    const shifted = Array(2).fill('............................').concat(RAC_DOZE.slice(0, 24));
+    for (let i = 0; i < 26; i++) RAC_DOZE[i] = shifted[i];
+  }
 
-  // Validate sprite drawing with optional firelight rim lighting!
-  function drawSprite(rows, ox, oy, fireSide, warmStrength, opts = {}) {
+  // 6. SECRET VISITOR: FROG WITH A TINY GUITAR (26x26, faces RIGHT)
+  const FROG_IDLE = [
+    '....kkk....kkk............',
+    '...kpfpk..kpfpk...........',
+    '...kpkwk..kpkwk...........',
+    '...kpppk..kpppk...........',
+    '..kffffffpffffffk.........',
+    '.kfffffffffffffffk........',
+    '.kfpppfkkkffpppfk.........',
+    '..kffppppppppffk..........',
+    '...kqqfffffffqk...........',
+    '..kffffffffffffk....kk....',
+    '..kffppppppppffk...kbbk...',
+    '.kffppppppppppffk.kblbk...',
+    '.kffppppppppppffkkbllk....',
+    '.kffpppkkllllkffkbllk.....',
+    '.kfqppklbbbbblkkbllk......',
+    '.kffpplbbkwwkbblbbk.......',
+    '..kffplbbkwwkbblbk........',
+    '..kqqplbblbbllbbk.........',
+    '...kqqkllbbbbllk..........',
+    '..kfffk.kkkkkk.kkk........',
+    '.kffffk.......kfffk.......',
+    '.kqpffk.......kffpqk......',
+    '.kqqqfk.......kfqqqk......',
+    '.kkkkkk.......kkkkkk......',
+    '..........................',
+    '..........................',
+  ];
+  const FROG_STRUM = FROG_IDLE.map((r, y) => {
+    if (y === 14) return '.kfqppklbbbbblkkbllk......';
+    if (y === 15) return '.kffpplbbkawkbbllbk.......';
+    if (y === 16) return '..kffplbbkawkbbllk........';
+    return r;
+  });
+  const FROG_BLINK = FROG_IDLE.map((r, y) => {
+    if (y === 2) return '...kfffk..kfffk...........';
+    return r;
+  });
+
+  // Tiny Gift Pixel Icons (9x9)
+  const GIFTS = {
+    acorn: {
+      label: 'Acorn', color: '#885a3a',
+      map: [
+        '....n....',
+        '..nnnnn..',
+        '.nbbbbbn.',
+        '.nkkkkkn.',
+        '.kllaaak.',
+        '.kllllbk.',
+        '.kllbbbk.',
+        '..kbbbk..',
+        '...kkk...',
+      ]
+    },
+    pebble: {
+      label: 'Pebble', color: '#68c0c4',
+      map: [
+        '.........',
+        '..kkkkk..',
+        '.kxxwxxk.',
+        'kxxxxxxxk',
+        'kxxtttmxk',
+        'kmttttmmk',
+        '.kmmmmmk.',
+        '..kkkkk..',
+        '.........',
+      ]
+    },
+    pinecone: {
+      label: 'Pinecone', color: '#a8643a',
+      map: [
+        '....k....',
+        '...kbk...',
+        '..klblk..',
+        '.kblllbk.',
+        '.kblblbk.',
+        '.kbnblbk.',
+        '..kbnbk..',
+        '...kkk...',
+        '.........',
+      ]
+    },
+    leaf: {
+      label: 'Red leaf', color: '#d95432',
+      map: [
+        '....k....',
+        '..kkrkk..',
+        '.krroork.',
+        'krrroorrk',
+        '.krrarrk.',
+        '..krrrk..',
+        '....b....',
+        '...b.....',
+        '.........',
+      ]
+    },
+    feather: {
+      label: 'Feather', color: '#f7ecc8',
+      map: [
+        '......kk.',
+        '.....kwwk',
+        '....kwlwk',
+        '...klblwk',
+        '..kblblk.',
+        '.kblbbk..',
+        '.kbbbk...',
+        '.k.......',
+        'k........',
+      ]
+    },
+    berry: {
+      label: 'Berry', color: '#e0483e',
+      map: [
+        '....f....',
+        '..fpfpf..',
+        '...kkf...',
+        '..krrrk..',
+        '.krwrrrk.',
+        '.krrrrrk.',
+        '..krrrk..',
+        '...kkk...',
+        '.........',
+      ]
+    },
+    button: {
+      label: 'Button', color: '#f5b348',
+      map: [
+        '.........',
+        '..kkkkk..',
+        '.kaaawak.',
+        'kaakakaaK'.toLowerCase(),
+        'kaaaaaak.',
+        'kaakakaak',
+        '.kaaaaak.',
+        '..kkkkk..',
+        '.........',
+      ]
+    },
+    clover: {
+      label: 'Clover', color: '#86c96e',
+      map: [
+        '..kk.kk..',
+        '.kfpkfpf.',
+        '.kfpfpfk.',
+        '..kffpk..',
+        '.kfpkfpf.',
+        '.kfpfpfk.',
+        '..kkfkk..',
+        '....q....',
+        '...q.....',
+      ]
+    }
+  };
+  const GIFT_KEYS = Object.keys(GIFTS);
+
+  // Build gift jar shelf mini-canvases once
+  function renderGiftShelf() {
+    jarShelf.innerHTML = '';
+    let total = 0;
+    for (const key of GIFT_KEYS) {
+      const count = collectedGifts[key] || 0;
+      total += count;
+      const g = GIFTS[key];
+      const slot = document.createElement('div');
+      slot.className = 'jar-slot' + (count === 0 ? ' empty' : '');
+      const cv = document.createElement('canvas');
+      cv.width = 9;
+      cv.height = 9;
+      const gctx = cv.getContext('2d');
+      for (let y = 0; y < g.map.length; y++) {
+        for (let x = 0; x < g.map[y].length; x++) {
+          const col = SPRITE_PAL[g.map[y][x]];
+          if (!col) continue;
+          gctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+          gctx.fillRect(x, y, 1, 1);
+        }
+      }
+      const lbl = document.createElement('span');
+      lbl.textContent = count > 0 ? `${g.label} ×${count}` : '???';
+      slot.appendChild(cv);
+      slot.appendChild(lbl);
+      jarShelf.appendChild(slot);
+    }
+    jarPopoverTitle.textContent = `Gift jar (${total})`;
+    jarCountEl.textContent = String(total);
+    jarEmptyMsg.style.display = total === 0 ? 'block' : 'none';
+
+    // Tiny colored gems inside the bottom-left glass jar SVG
+    jarFillDots.innerHTML = '';
+    const found = GIFT_KEYS.filter(k => (collectedGifts[k] || 0) > 0);
+    const positions = [
+      [9.5, 17.5], [12.5, 18], [14.8, 17.2], [11, 15], [14, 14.5], [9.5, 13.5], [12.5, 12], [11.5, 10]
+    ];
+    for (let i = 0; i < Math.min(positions.length, total); i++) {
+      const key = found[i % found.length];
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', positions[i][0]);
+      c.setAttribute('cy', positions[i][1]);
+      c.setAttribute('r', '1.45');
+      c.setAttribute('fill', GIFTS[key].color);
+      jarFillDots.appendChild(c);
+    }
+  }
+
+  // Sprite draw helper
+  function drawSprite(rows, ox, oy, fireSide, warmStrength) {
     const h = rows.length;
     const x0 = Math.round(ox);
     const y0 = Math.round(oy);
@@ -1026,83 +1665,37 @@
         if (ch === '.') continue;
         let col = SPRITE_PAL[ch];
         if (!col) continue;
-
-        // Subtle warm firelight rim on the edge facing the campfire
         if (warmStrength > 0.12 && fireSide !== 0) {
           const nearEdge = fireSide < 0
             ? (x === 0 || row[x - 1] === '.' || (x === 1 && row[0] === 'k'))
             : (x === w - 1 || row[x + 1] === '.' || (x === w - 2 && row[w - 1] === 'k'));
-          const outerPixel = ch !== 'k';
-          if (nearEdge && outerPixel) {
+          if (nearEdge && ch !== 'k') {
             const glowCol = warmStrength > 0.65 ? C.fireAmber : C.fireOrange;
-            col = ditherMix(col, glowCol, Math.min(0.82, warmStrength * 0.65), x0 + x, y0 + y);
+            col = ditherMix(col, glowCol, Math.min(0.82, warmStrength * 0.62), x0 + x, y0 + y);
           }
-        }
-        // Subtle hop shadow/tint option unused; just crisp pixel
-        if (opts.tintCol && ch !== 'k' && opts.tintAmt > 0) {
-          col = ditherMix(col, opts.tintCol, opts.tintAmt, x0 + x, y0 + y);
         }
         putPx(x0 + x, y0 + y, col);
       }
     }
   }
 
-  // Soft pixel oval shadow underneath grounded animals
   function drawShadow(cx, cy, rx, ry) {
     for (let y = Math.round(cy - ry); y <= Math.round(cy + ry); y++) {
       for (let x = Math.round(cx - rx); x <= Math.round(cx + rx); x++) {
         const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
-        if (d <= 1.0 && bayer(x, y) < 0.52 * (1 - d * 0.5)) {
-          putPx(x, y, C.void);
-        }
+        if (d <= 1.0 && bayer(x, y) < 0.52 * (1 - d * 0.5)) putPx(x, y, C.void);
       }
     }
   }
 
-  // Tiny pixel speech bubble / heart reaction popup
+  // Tiny reaction speech bubbles
   const BUBBLE_ICONS = {
-    heart: [
-      '.rr.rr.',
-      'rrrrrrr',
-      'rwwrrrr',
-      'rrrrrrr',
-      '.rrrrr.',
-      '..rrr..',
-      '...r...',
-    ],
-    note: [
-      '...kkk.',
-      '...kwwk',
-      '...k..k',
-      '.kkk..k',
-      'kwwk.kk',
-      'kwwkwwk',
-      '.kk..k.',
-    ],
-    star: [
-      '...a...',
-      '..awa..',
-      'aaawaaa',
-      '.awawa.',
-      '.a...a.',
-      'a.....a',
-    ],
-    spark: [
-      '...a...',
-      '..awa..',
-      '.aowoa.',
-      '..ara..',
-      '...r...',
-    ],
-    marshmallow: [
-      '.kkkkk.',
-      'kwwwwwk',
-      'kwwaawk',
-      'kwaaaak',
-      '.kkkkk.',
-      '...b...',
-      '..b....',
-    ]
+    heart: ['.rr.rr.','rrrrrrr','rwwrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],
+    note:  ['...kkk.','...kwwk','...k..k','.kkk..k','kwwk.kk','kwwkwwk','.kk..k.'],
+    star:  ['...a...','..awa..','aaawaaa','.awawa.','.a...a.','a.....a'],
+    spark: ['...a...','..awa..','.aowoa.','..ara..','...r...'],
+    sad:   ['.kkkkk.','kzzzzzk','kzrrkzk','kzzrrzk','.kkkkk.','...b...','..b....'],
+    gold:  ['.kkkkk.','kwwaaak','kwaaaak','kaooo0k'.replace('0','k'),'.kkkkk.','...b...','..b....'],
   };
 
   function drawReactionBubble(cx, bottomY, iconKey, ageFrames) {
@@ -1110,27 +1703,17 @@
     const pop = ageFrames === 0 ? 1 : 0;
     const by = Math.round(bottomY - 13 + bob + pop);
     const bx = Math.round(cx - 6);
-    const bw = 13;
-    const bh = 11;
-
-    // Cream rounded bubble with dark void outline
+    const bw = 13, bh = 11;
     for (let y = 0; y < bh; y++) {
       for (let x = 0; x < bw; x++) {
-        const corner = (x === 0 || x === bw - 1) && (y === 0 || y === bh - 1);
-        if (corner) continue;
+        if ((x === 0 || x === bw - 1) && (y === 0 || y === bh - 1)) continue;
         const border = x === 0 || x === bw - 1 || y === 0 || y === bh - 1;
         putPx(bx + x, by + y, border ? C.void : C.cream);
       }
     }
-    // Little pointer triangle
-    putPx(bx + 5, by + bh, C.cream);
-    putPx(bx + 6, by + bh, C.cream);
-    putPx(bx + 4, by + bh, C.void);
-    putPx(bx + 7, by + bh, C.void);
-    putPx(bx + 5, by + bh + 1, C.void);
-    putPx(bx + 6, by + bh + 1, C.void);
-
-    // Draw tiny icon centered inside
+    putPx(bx + 5, by + bh, C.cream); putPx(bx + 6, by + bh, C.cream);
+    putPx(bx + 4, by + bh, C.void); putPx(bx + 7, by + bh, C.void);
+    putPx(bx + 5, by + bh + 1, C.void); putPx(bx + 6, by + bh + 1, C.void);
     const icon = BUBBLE_ICONS[iconKey] || BUBBLE_ICONS.heart;
     const ix = bx + Math.floor((bw - icon[0].length) / 2);
     const iy = by + Math.floor((bh - icon.length) / 2);
@@ -1142,19 +1725,12 @@
     }
   }
 
-  // Tiny drifting "z" for sleeping animals
   function drawZ(x, y, large) {
     const col = C.creamShade;
-    const ox = Math.round(x);
-    const oy = Math.round(y);
+    const ox = Math.round(x), oy = Math.round(y);
     if (large) {
-      for (let i = 0; i < 4; i++) {
-        putPx(ox + i, oy, col);
-        putPx(ox + i, oy + 4, col);
-      }
-      putPx(ox + 3, oy + 1, col);
-      putPx(ox + 2, oy + 2, col);
-      putPx(ox + 1, oy + 3, col);
+      for (let i = 0; i < 4; i++) { putPx(ox + i, oy, col); putPx(ox + i, oy + 4, col); }
+      putPx(ox + 3, oy + 1, col); putPx(ox + 2, oy + 2, col); putPx(ox + 1, oy + 3, col);
     } else {
       putPx(ox, oy, col); putPx(ox + 1, oy, col); putPx(ox + 2, oy, col);
       putPx(ox + 1, oy + 1, col);
@@ -1162,177 +1738,174 @@
     }
   }
 
-  // Tiny floating pixel heart (when waking/clicking quickly)
-  function drawTinyHeart(x, y) {
-    const ox = Math.round(x);
-    const oy = Math.round(y);
-    const map = [
-      '.r.r.',
-      'rrwrr',
-      'rrrrr',
-      '.rrr.',
-      '..r..',
-    ];
-    for (let r = 0; r < map.length; r++) {
-      for (let c = 0; c < map[r].length; c++) {
-        const col = SPRITE_PAL[map[r][c]];
-        if (col) putPx(ox + c, oy + r, col);
+  // Soft draped cloth blanket with rounded dome contour & tiny fringe/trim!
+  function drawBlanket(x0, y0, w, h, mainCol, stripeCol) {
+    for (let x = 0; x < w; x++) {
+      const fx = x / Math.max(1, w - 1);
+      // Soft rounded hump following a sleeping animal's back
+      const topCurve = Math.round(Math.pow(Math.abs(fx - 0.5) * 2, 1.8) * 2.6);
+      // Slightly draped wavy lower hem
+      const botDip = Math.round(Math.sin(fx * Math.PI) * 1.1);
+      const yTop = topCurve;
+      const yBot = h - 1 + botDip;
+      for (let y = yTop; y <= yBot; y++) {
+        const isEdge = x === 0 || x === w - 1 || y === yTop || y === yBot;
+        let col = mainCol;
+        if (isEdge) col = C.void;
+        else if (y === yBot - 1) col = stripeCol; // cozy stitched hem
+        else if ((y - yTop) % 3 === 1 && (x % 4 === 1 || x % 4 === 2)) {
+          col = ditherMix(mainCol, stripeCol, 0.72, x0 + x, y0 + y);
+        } else if (y === yTop + 1) {
+          col = ditherMix(mainCol, C.cream, 0.35, x0 + x, y0 + y); // soft moon/firelight fold
+        }
+        putPx(Math.round(x0 + x), Math.round(y0 + y), col);
       }
     }
   }
 
   // ---------------------------------------------------------------------------
-  // Game / Campfire State
+  // State
   // ---------------------------------------------------------------------------
-  let logs = 1;                  // integer logs currently placed (0..12+)
-  let heat = 1.0;                // smooth warmth value (slowly burns down if idle!)
+  let logs = 1;
+  let heat = 1.0;
   let lastActionTime = performance.now();
   let frameCount = 0;
   let lastFrameTs = 0;
   let statusOverride = null;
   let statusOverrideUntil = 0;
+  let rainMode = false;
+  let frogUnlocked = !!saved.frogUnlocked;
+  let collectedGifts = saved.gifts && typeof saved.gifts === 'object' ? { ...saved.gifts } : {};
 
-  // Dropping logs animation queue
+  // Marshmallow roasting state
+  let roasting = false;          // true while holding/dragging marshmallow over fire!
+  let roastProgress = 0;         // 0..100 (33..68 = GOLDEN, >=100 = BURNT!)
+  let roastState = 'raw';        // 'raw' | 'golden' | 'burnt'
+  let devastatedTimer = 0;       // frames raccoon cries over burnt marshmallow
+  let marshWorldX = 126;
+  let marshWorldY = 148;
+
+  // Shooting stars
+  let shootingStar = null;
+  let nextStarTimer = 60;        // first shooting star ~7.5s in at night!
+
+  // Ground gifts dropped by animals
+  const droppedGifts = [];
+  let giftSpawnTimer = 70;
+
+  // Particles
   const fallingLogs = [];
-  // Embers / sparks rising from fire
   const embers = [];
-  // Smoke puffs when logs drop or fire is small
   const smoke = [];
+  const rainDrops = [];
+  const rainRipples = [];
+  const musicNotes = [];
 
-  // Animals definition (carefully placed with zero overlap around the clearing!)
+  for (let i = 0; i < 65; i++) {
+    rainDrops.push({
+      x: Math.random() * 220,
+      y: Math.random() * 200,
+      len: 4 + Math.floor(Math.random() * 5),
+      spd: 9 + Math.random() * 5
+    });
+  }
+
+  // Name popover target
+  let namingAnimal = null;
+  let hintTimer = null;
+
+  // Animals (each has normal home, rain huddle home under big mushroom, & customName!)
   const ANIMALS = [
     {
-      id: 'bunny',
-      name: 'Bunny',
-      threshold: 2,
-      w: 24, h: 24,
+      id: 'bunny', name: 'Bunny', threshold: 2, w: 24, h: 24,
       homeX: 52, homeY: 138,
-      startX: -26, startY: 140,
-      curX: -26, curY: 140,
-      present: false,
-      leaving: false,
-      arrived: false,
-      dozing: false,
-      fireSide: 1, // fire is to the RIGHT of bunny
-      icon: 'heart',
-      noteFreq: 587.33, // D5
-      blinkTimer: 16,
-      blinkFrames: 0,
-      altTimer: 26,
-      altFrames: 0,
-      reaction: null,
-      hopOffset: 0,
-      zPhase: 0,
+      rainX: 58, rainY: 139,
+      startX: -26, startY: 140, curX: -26, curY: 140,
+      present: false, leaving: false, arrived: false, dozing: false,
+      fireSide: 1, icon: 'heart', noteFreq: 587.33,
+      gifts: ['pebble', 'berry', 'clover'],
+      blinkTimer: 16, blinkFrames: 0, altTimer: 26, altFrames: 0,
+      reaction: null, hopOffset: 0, zPhase: 0,
+      customName: saved.names?.bunny || '', nameShowFrames: 0,
       arriveMsg: 'A bunny hopped over',
     },
     {
-      id: 'fox',
-      name: 'Fox',
-      threshold: 4,
-      w: 28, h: 26,
+      id: 'fox', name: 'Fox', threshold: 4, w: 28, h: 26,
       homeX: 122, homeY: 117,
-      startX: 204, startY: 119,
-      curX: 204, curY: 119,
-      present: false,
-      leaving: false,
-      arrived: false,
-      dozing: false,
-      fireSide: -1, // fire is to the LEFT of fox
-      icon: 'note',
-      noteFreq: 523.25, // C5
-      blinkTimer: 22,
-      blinkFrames: 0,
-      altTimer: 18,
-      altFrames: 0,
-      reaction: null,
-      hopOffset: 0,
-      zPhase: 4,
+      rainX: 116, rainY: 119,
+      startX: 204, startY: 119, curX: 204, curY: 119,
+      present: false, leaving: false, arrived: false, dozing: false,
+      fireSide: -1, icon: 'note', noteFreq: 523.25,
+      gifts: ['leaf', 'pebble', 'berry'],
+      blinkTimer: 22, blinkFrames: 0, altTimer: 18, altFrames: 0,
+      reaction: null, hopOffset: 0, zPhase: 4,
+      customName: saved.names?.fox || '', nameShowFrames: 0,
       arriveMsg: 'A fox joined in',
     },
     {
-      id: 'bear',
-      name: 'Bear',
-      threshold: 6,
-      w: 34, h: 30,
+      id: 'bear', name: 'Bear', threshold: 6, w: 34, h: 30,
       homeX: 15, homeY: 115,
-      startX: -38, startY: 117,
-      curX: -38, curY: 117,
-      present: false,
-      leaving: false,
-      arrived: false,
-      dozing: false,
-      fireSide: 1,
-      icon: 'heart',
-      noteFreq: 329.63, // E4
-      blinkTimer: 14,
-      blinkFrames: 0,
-      altTimer: 20,
-      altFrames: 0,
-      reaction: null,
-      hopOffset: 0,
-      zPhase: 8,
+      rainX: 28, rainY: 119,
+      startX: -38, startY: 117, curX: -38, curY: 117,
+      present: false, leaving: false, arrived: false, dozing: false,
+      fireSide: 1, icon: 'heart', noteFreq: 329.63,
+      gifts: ['acorn', 'pinecone'],
+      blinkTimer: 14, blinkFrames: 0, altTimer: 20, altFrames: 0,
+      reaction: null, hopOffset: 0, zPhase: 8,
+      customName: saved.names?.bear || '', nameShowFrames: 0,
       arriveMsg: 'A sleepy bear arrived',
     },
     {
-      id: 'owl',
-      name: 'Owl',
-      threshold: 8,
-      w: 24, h: 26,
+      id: 'owl', name: 'Owl', threshold: 8, w: 24, h: 26,
       homeX: OWL_PERCH_X - 12, homeY: OWL_PERCH_Y - 24,
-      startX: 206, startY: 22,
-      curX: 206, curY: 22,
-      present: false,
-      leaving: false,
-      arrived: false,
-      dozing: false,
-      fireSide: -1,
-      icon: 'star',
-      noteFreq: 440.00, // A4
-      blinkTimer: 20,
-      blinkFrames: 0,
-      altTimer: 28,
-      altFrames: 0,
-      reaction: null,
-      hopOffset: 0,
-      zPhase: 12,
+      rainX: 64, rainY: 110, // perches cleanly on a dry wooden peg well below the mushroom cap!
+      startX: 206, startY: 22, curX: 206, curY: 22,
+      present: false, leaving: false, arrived: false, dozing: false,
+      fireSide: -1, icon: 'star', noteFreq: 440.00,
+      gifts: ['feather', 'pinecone', 'acorn'],
+      blinkTimer: 20, blinkFrames: 0, altTimer: 28, altFrames: 0,
+      reaction: null, hopOffset: 0, zPhase: 12,
+      customName: saved.names?.owl || '', nameShowFrames: 0,
       arriveMsg: 'An owl perched above',
     },
     {
-      id: 'raccoon',
-      name: 'Raccoon',
-      threshold: 10,
-      w: 28, h: 26,
+      id: 'raccoon', name: 'Raccoon', threshold: 10, w: 28, h: 26,
       homeX: 141, homeY: 144,
-      startX: 206, startY: 146,
-      curX: 206, curY: 146,
-      present: false,
-      leaving: false,
-      arrived: false,
-      dozing: false,
-      fireSide: -1,
-      icon: 'marshmallow',
-      noteFreq: 659.25, // E5
-      blinkTimer: 18,
-      blinkFrames: 0,
-      altTimer: 16,
-      altFrames: 0,
-      reaction: null,
-      hopOffset: 0,
-      zPhase: 16,
+      rainX: 132, rainY: 140,
+      startX: 206, startY: 146, curX: 206, curY: 146,
+      present: false, leaving: false, arrived: false, dozing: false,
+      fireSide: -1, icon: 'heart', noteFreq: 659.25,
+      gifts: ['button', 'berry', 'acorn'],
+      blinkTimer: 18, blinkFrames: 0, altTimer: 16, altFrames: 0,
+      reaction: null, hopOffset: 0, zPhase: 16,
+      customName: saved.names?.raccoon || '', nameShowFrames: 0,
       arriveMsg: "Everyone's here",
+    },
+    {
+      id: 'frog', name: 'Frog', threshold: 99, secret: true, w: 26, h: 26,
+      homeX: 16, homeY: 150,
+      rainX: 44, rainY: 144,
+      startX: -28, startY: 156, curX: -28, curY: 156,
+      present: frogUnlocked, leaving: false, arrived: frogUnlocked, dozing: false,
+      fireSide: 1, icon: 'note', noteFreq: 392.00,
+      gifts: ['clover', 'pebble'],
+      blinkTimer: 20, blinkFrames: 0, altTimer: 10, altFrames: 0,
+      reaction: null, hopOffset: 0, zPhase: 20,
+      customName: saved.names?.frog || '', nameShowFrames: 0,
+      arriveMsg: 'A guitar frog hopped in!',
     }
   ];
+  if (frogUnlocked) {
+    const fg = ANIMALS.find(a => a.id === 'frog');
+    fg.curX = fg.homeX; fg.curY = fg.homeY;
+  }
 
   // ---------------------------------------------------------------------------
-  // Web Audio API Synthesizer (soft crackling fire + gentle foley)
+  // Web Audio Synthesizer (crackle, rain patter, sizzle, thud, chimes, guitar!)
   // ---------------------------------------------------------------------------
-  let audioCtx = null;
-  let masterGain = null;
-  let rumbleGain = null;
-  let rumbleFilter = null;
-  let crackleTimer = null;
-  let audioStarted = false;
-  let muted = false;
+  let audioCtx = null, masterGain = null, rumbleGain = null, rumbleFilter = null;
+  let rainGain = null, rainFilter = null, crackleTimer = null;
+  let audioStarted = false, muted = false;
 
   function ensureAudio() {
     if (!audioStarted) {
@@ -1343,33 +1916,35 @@
       masterGain.gain.value = muted ? 0 : 0.72;
       masterGain.connect(audioCtx.destination);
 
-      // Soft warm brown-noise fire bed
+      // Brown noise fire bed
       const bufSize = audioCtx.sampleRate * 2;
       const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
       const data = noiseBuf.getChannelData(0);
       let last = 0;
       for (let i = 0; i < bufSize; i++) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.04 * white) / 1.04;
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.04 * w) / 1.04;
         data[i] = last * 3.2;
       }
-
-      const noiseSrc = audioCtx.createBufferSource();
-      noiseSrc.buffer = noiseBuf;
-      noiseSrc.loop = true;
-
+      const fireSrc = audioCtx.createBufferSource();
+      fireSrc.buffer = noiseBuf; fireSrc.loop = true;
       rumbleFilter = audioCtx.createBiquadFilter();
-      rumbleFilter.type = 'bandpass';
-      rumbleFilter.frequency.value = 320;
-      rumbleFilter.Q.value = 0.7;
+      rumbleFilter.type = 'bandpass'; rumbleFilter.frequency.value = 320; rumbleFilter.Q.value = 0.7;
+      rumbleGain = audioCtx.createGain(); rumbleGain.gain.value = 0.04;
+      fireSrc.connect(rumbleFilter); rumbleFilter.connect(rumbleGain); rumbleGain.connect(masterGain);
+      fireSrc.start();
 
-      rumbleGain = audioCtx.createGain();
-      rumbleGain.gain.value = 0.04;
-
-      noiseSrc.connect(rumbleFilter);
-      rumbleFilter.connect(rumbleGain);
-      rumbleGain.connect(masterGain);
-      noiseSrc.start();
+      // White/pink gentle rain bed
+      const rainBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const rd = rainBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) rd[i] = (Math.random() * 2 - 1) * 0.65;
+      const rainSrc = audioCtx.createBufferSource();
+      rainSrc.buffer = rainBuf; rainSrc.loop = true;
+      rainFilter = audioCtx.createBiquadFilter();
+      rainFilter.type = 'bandpass'; rainFilter.frequency.value = 1850; rainFilter.Q.value = 0.55;
+      rainGain = audioCtx.createGain(); rainGain.gain.value = 0;
+      rainSrc.connect(rainFilter); rainFilter.connect(rainGain); rainGain.connect(masterGain);
+      rainSrc.start();
 
       audioStarted = true;
       scheduleCrackle();
@@ -1383,40 +1958,29 @@
     if (!audioStarted || !audioCtx || !rumbleGain) return;
     const now = audioCtx.currentTime;
     const h = Math.max(0, Math.min(10, heat)) / 10;
-    const targetGain = muted ? 0 : (0.015 + h * 0.14);
-    const targetFreq = 220 + h * 360;
-    rumbleGain.gain.setTargetAtTime(targetGain, now, 0.25);
-    rumbleFilter.frequency.setTargetAtTime(targetFreq, now, 0.35);
+    rumbleGain.gain.setTargetAtTime(muted ? 0 : (0.015 + h * (rainMode ? 0.08 : 0.14)), now, 0.25);
+    rumbleFilter.frequency.setTargetAtTime(220 + h * 360, now, 0.35);
+    rainGain.gain.setTargetAtTime(muted || !rainMode ? 0 : 0.095, now, 0.3);
     masterGain.gain.setTargetAtTime(muted ? 0 : 0.75, now, 0.08);
   }
 
   function playCracklePop(strength = 1) {
     if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
-    const dur = 0.005 + Math.random() * 0.014;
+    const dur = 0.005 + Math.random() * 0.015;
     const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
     const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
-    }
-
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.value = 1400 + Math.random() * 3400;
+    filter.frequency.value = rainMode ? (2800 + Math.random() * 3000) : (1400 + Math.random() * 3400);
     filter.Q.value = 1.6 + Math.random() * 2.5;
-
     const g = audioCtx.createGain();
-    const vol = (0.04 + Math.random() * 0.09) * strength;
-    g.gain.setValueAtTime(vol, now);
+    g.gain.setValueAtTime((0.04 + Math.random() * 0.08) * strength, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-    src.connect(filter);
-    filter.connect(g);
-    g.connect(masterGain);
+    src.connect(filter); filter.connect(g); g.connect(masterGain);
     src.start(now);
   }
 
@@ -1424,81 +1988,99 @@
     clearTimeout(crackleTimer);
     if (!audioStarted) return;
     const h = Math.max(0.05, Math.min(10, heat)) / 10;
-    if (!muted && audioCtx && audioCtx.state === 'running' && Math.random() < 0.45 + h * 0.5) {
-      playCracklePop(0.45 + h * 0.75);
-      // Occasional double-snap
-      if (Math.random() < 0.25 * h) {
-        setTimeout(() => playCracklePop(0.4 + h * 0.5), 25 + Math.random() * 65);
-      }
+    if (!muted && audioCtx && audioCtx.state === 'running' && (Math.random() < 0.45 + h * 0.5 || rainMode)) {
+      playCracklePop(rainMode ? 0.6 : 0.45 + h * 0.7);
+      if (Math.random() < 0.25 * h) setTimeout(() => playCracklePop(0.4 + h * 0.5), 30 + Math.random() * 60);
     }
-    const delay = (1 - h * 0.7) * (240 + Math.random() * 520) + 75;
-    crackleTimer = setTimeout(scheduleCrackle, delay);
+    crackleTimer = setTimeout(scheduleCrackle, (1 - h * 0.65) * (rainMode ? 170 : 280) + 70);
   }
 
   function playLogThud() {
     if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
-    // Soft hollow wooden thump
     const osc = audioCtx.createOscillator();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(165 + Math.random() * 25, now);
     osc.frequency.exponentialRampToValueAtTime(64, now + 0.09);
-
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.24, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-
-    osc.connect(g);
-    g.connect(masterGain);
-    osc.start(now);
-    osc.stop(now + 0.12);
-
-    // Burst of happy warm crackles when log catches
-    setTimeout(() => {
-      playCracklePop(1.2);
-      setTimeout(() => playCracklePop(0.85), 48);
-      setTimeout(() => playCracklePop(0.65), 115);
-    }, 65);
+    g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.12);
+    setTimeout(() => { playCracklePop(1.2); setTimeout(() => playCracklePop(0.85), 50); }, 65);
   }
 
-  function playSoftChime(freq) {
+  function playSoftChime(freq, dur = 0.28) {
     if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.14);
-
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + dur * 0.5);
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.001, now);
     g.gain.linearRampToValueAtTime(0.09, now + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + dur + 0.02);
+  }
 
-    osc.connect(g);
-    g.connect(masterGain);
-    osc.start(now);
-    osc.stop(now + 0.3);
+  function playGuitarChord() {
+    const notes = [261.63, 329.63, 392.00, 493.88];
+    notes.forEach((f, i) => setTimeout(() => playSoftChime(f, 0.52), i * 52));
+  }
+
+  function playStarCatch() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playSoftChime(f, 0.36), i * 65));
+  }
+
+  function playSadTrombone() {
+    playSoftChime(293.66, 0.25);
+    setTimeout(() => playSoftChime(261.63, 0.42), 180);
   }
 
   // ---------------------------------------------------------------------------
-  // Actions & Status Updates
+  // Helpers & UI Actions
   // ---------------------------------------------------------------------------
+  function showHint(msg, ms = 2200) {
+    tinyHint.textContent = msg;
+    tinyHint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => tinyHint.classList.remove('show'), ms);
+  }
+
   function setTempStatus(msg, ms = 3200) {
     statusOverride = msg;
     statusOverrideUntil = performance.now() + ms;
     refreshUI();
   }
 
-  function computeStatus() {
-    if (statusOverride && performance.now() < statusOverrideUntil) {
-      return statusOverride;
+  function updateTimeIcon() {
+    const k = todOverride === 'auto' ? 'auto' : todOverride;
+    if (k === 'auto') {
+      timeIcon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>';
+      timeBtn.title = `Time: Auto (${TOD_CONFIGS[currentTodKey()].label})`;
+    } else if (k === 'morning') {
+      timeIcon.innerHTML = '<path d="M12 4v3M4.9 10.9l2.1 2.1M19.1 10.9L17 13M3 18h18M7 18a5 5 0 0 1 10 0"/>';
+      timeBtn.title = 'Time: Morning';
+    } else if (k === 'day') {
+      timeIcon.innerHTML = '<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      timeBtn.title = 'Time: Day';
+    } else if (k === 'sunset') {
+      timeIcon.innerHTML = '<path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="5"/><line x1="3" y1="18" x2="21" y2="18"/><line x1="5" y1="12" x2="7" y2="14"/><line x1="19" y1="12" x2="17" y2="14"/>';
+      timeBtn.title = 'Time: Sunset';
+    } else {
+      timeIcon.innerHTML = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/>';
+      timeBtn.title = 'Time: Night';
     }
-    const arrivedCount = ANIMALS.filter(a => a.present && !a.leaving).length;
-    const allDozing = arrivedCount > 0 && ANIMALS.filter(a => a.present && !a.leaving).every(a => a.dozing);
+    timeBtn.classList.toggle('active', todOverride !== 'auto');
+    document.documentElement.style.setProperty('--page-bg', TOD_CONFIGS[currentTodKey()].pageBg);
+  }
 
-    if (heat < 0.55) {
-      return arrivedCount > 0 ? 'All tucked asleep' : 'Just embers';
-    }
+  function computeStatus() {
+    if (statusOverride && performance.now() < statusOverrideUntil) return statusOverride;
+    if (rainMode) return 'Huddled under the mushroom';
+    const arrivedCount = ANIMALS.filter(a => a.present && !a.leaving && !a.secret).length;
+    const allDozing = arrivedCount > 0 && ANIMALS.filter(a => a.present && !a.leaving && !a.secret).every(a => a.dozing);
+    if (isLateNightNow() && allDozing) return 'Tucked in for the night';
+    if (heat < 0.55) return arrivedCount > 0 ? 'All tucked asleep' : 'Just embers';
     if (allDozing) return 'Getting sleepy';
     if (logs === 0) return 'Just embers';
     if (logs === 1) return 'Just a spark';
@@ -1515,21 +2097,79 @@
 
   function refreshUI() {
     statusText.textContent = computeStatus();
-    logCountEl.textContent = logs === 1 ? '1 log' : `${logs} logs`;
+    logCountEl.textContent = String(logs);
     undoBtn.disabled = logs <= 0;
 
-    ANIMALS.forEach((a, i) => {
+    ANIMALS.slice(0, 5).forEach((a, i) => {
       const dot = animalDots[i];
       const here = a.present && !a.leaving;
       dot.classList.toggle('here', here);
       dot.classList.toggle('lit', !here && logs >= a.threshold - 1);
     });
 
+    rainBtn.classList.toggle('active', rainMode);
     muteBtn.classList.toggle('muted', muted);
     soundIconOn.style.display = muted ? 'none' : 'block';
     soundIconOff.style.display = muted ? 'block' : 'none';
-    muteBtn.setAttribute('aria-label', muted ? 'Unmute campfire sound' : 'Mute campfire sound');
+    updateTimeIcon();
   }
+
+  // Update HTML speech bubbles showing animal names
+  function renderNameBubbles() {
+    bubbleLayer.innerHTML = '';
+    for (const a of ANIMALS) {
+      if (!a.present || a.leaving || !a.customName) continue;
+      // Show when tapped/recently named, or always faintly if user is naming this one
+      if (a.nameShowFrames <= 0 && namingAnimal !== a) continue;
+      const el = document.createElement('div');
+      el.className = 'name-tag';
+      el.textContent = a.customName;
+      const ax = ((a.curX + a.w / 2) / W) * 100;
+      const ay = ((a.curY + a.hopOffset - (a.reaction ? 16 : 3)) / H) * 100;
+      el.style.left = `${Math.max(10, Math.min(90, ax))}%`;
+      el.style.top = `${Math.max(18, Math.min(82, ay))}%`;
+      el.style.opacity = a.nameShowFrames < 6 && namingAnimal !== a ? String(a.nameShowFrames / 6) : '1';
+      bubbleLayer.appendChild(el);
+    }
+  }
+
+  function openNamePopover(a) {
+    jarPopover.classList.remove('open');
+    namingAnimal = a;
+    namePopoverTitle.textContent = a.customName ? `Rename ${a.customName}` : `Name this ${a.name.toLowerCase()}`;
+    nameInput.value = a.customName || '';
+    namePopover.classList.add('open');
+    setTimeout(() => nameInput.focus(), 40);
+  }
+
+  function closeNamePopover() {
+    namePopover.classList.remove('open');
+    namingAnimal = null;
+  }
+
+  function toggleJarPopover() {
+    closeNamePopover();
+    renderGiftShelf();
+    jarPopover.classList.toggle('open');
+  }
+
+  nameForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!namingAnimal) return;
+    const val = nameInput.value.trim().slice(0, 14);
+    namingAnimal.customName = val;
+    namingAnimal.nameShowFrames = 44; // stays up nicely for ~5.5s
+    namingAnimal.reaction = { icon: 'heart', age: 0, maxAge: 16 };
+    namingAnimal.hopOffset = -2;
+    playSoftChime(namingAnimal.noteFreq * 1.15);
+    persistSave();
+    showHint(val ? `Say hi to ${val}!` : `${namingAnimal.name}'s name cleared`, 2000);
+    closeNamePopover();
+    renderNameBubbles();
+  });
+
+  closeNameBtn.addEventListener('click', closeNamePopover);
+  closeJarBtn.addEventListener('click', () => jarPopover.classList.remove('open'));
 
   function spawnSparkBurst(count, baseY = FIRE_CY - 4) {
     for (let i = 0; i < count; i++) {
@@ -1538,8 +2178,7 @@
         y: baseY - Math.random() * 6,
         vx: (Math.random() - 0.5) * 1.4,
         vy: -0.9 - Math.random() * 1.6,
-        life: 0,
-        maxLife: 10 + Math.floor(Math.random() * 16),
+        life: 0, maxLife: 10 + Math.floor(Math.random() * 16),
         hot: Math.random() > 0.35
       });
     }
@@ -1547,23 +2186,18 @@
 
   function syncAnimalsToLogs() {
     for (const a of ANIMALS) {
+      if (a.secret) continue;
       if (logs >= a.threshold) {
         if (!a.present || a.leaving) {
           a.present = true;
           a.leaving = false;
           a.dozing = false;
-          if (!a.arrived) {
-            a.curX = a.startX;
-            a.curY = a.startY;
-          }
-          setTempStatus(a.arriveMsg, 3400);
+          if (!a.arrived) { a.curX = a.startX; a.curY = a.startY; }
+          setTempStatus(a.arriveMsg, 3200);
           setTimeout(() => playSoftChime(a.noteFreq), 220);
         }
       } else if (a.present && !a.leaving) {
-        // Undo sent logs back below arrival threshold
-        a.leaving = true;
-        a.dozing = false;
-        a.reaction = null;
+        a.leaving = true; a.dozing = false; a.reaction = null;
       }
     }
   }
@@ -1571,32 +2205,18 @@
   function addLog() {
     ensureAudio();
     lastActionTime = performance.now();
-
-    if (logs < 12) {
-      logs += 1;
-    }
-    // Restoke heat brightly (keeps extra headroom above decay!)
-    heat = Math.max(heat + 1.25, logs);
-    if (heat > 11.5) heat = 11.5;
-
-    // Wake up any dozing animals joyfully
+    if (logs < 12) logs += 1;
+    heat = Math.min(11.5, Math.max(heat + 1.25, logs));
     for (const a of ANIMALS) {
-      if (a.present && !a.leaving && a.dozing) {
+      if (a.present && !a.leaving && a.dozing && !isLateNightNow()) {
         a.dozing = false;
         a.hopOffset = -2;
       }
     }
-
-    // Drop a tumbling log from above into the fire
     fallingLogs.push({
       x: FIRE_CX + (Math.random() - 0.5) * 10,
-      y: FIRE_CY - 42,
-      vy: 3.5,
-      rot: Math.floor(Math.random() * 4),
-      landed: false,
-      side: Math.random() > 0.5 ? 1 : -1
+      y: FIRE_CY - 42, vy: 3.5, rot: Math.floor(Math.random() * 4)
     });
-
     syncAnimalsToLogs();
     updateAudioBed();
     refreshUI();
@@ -1613,6 +2233,31 @@
     refreshUI();
   }
 
+  function toggleRain() {
+    ensureAudio();
+    rainMode = !rainMode;
+    if (rainMode) {
+      setTempStatus('Huddled under the mushroom', 3400);
+      showHint('Tap rain again to clear the skies', 2400);
+      for (const a of ANIMALS) if (a.present && !a.leaving) a.dozing = false;
+    } else {
+      setTempStatus('The rain stopped', 2200);
+    }
+    updateAudioBed();
+    refreshUI();
+  }
+
+  function cycleTimeOfDay() {
+    ensureAudio();
+    const idx = TOD_ORDER.indexOf(todOverride);
+    todOverride = TOD_ORDER[(idx + 1) % TOD_ORDER.length];
+    const label = todOverride === 'auto'
+      ? `Auto (${TOD_CONFIGS[getAutoTod()].label})`
+      : TOD_CONFIGS[todOverride].label;
+    showHint(`Sky: ${label}`, 1800);
+    refreshUI();
+  }
+
   function toggleMute() {
     ensureAudio();
     muted = !muted;
@@ -1620,42 +2265,134 @@
     refreshUI();
   }
 
-  function reactAnimal(a) {
-    ensureAudio();
-    const icons = [a.icon, 'heart', 'note', 'spark'];
-    const pick = a.dozing ? 'heart' : icons[Math.floor(Math.random() * 2) === 0 ? 0 : Math.floor(Math.random() * icons.length)];
-    a.reaction = { icon: pick, age: 0, maxAge: 16 };
-    a.hopOffset = -2;
-    if (a.dozing) {
-      a.dozing = false;
-      a.blinkFrames = 0;
-    }
-    playSoftChime(a.noteFreq * (a.id === 'bear' ? 1.2 : 1.0));
+  function spawnShootingStar() {
+    const startX = 165 + Math.random() * 32;
+    const startY = 14 + Math.random() * 32;
+    shootingStar = {
+      x: startX, y: startY,
+      vx: -6.2 - Math.random() * 2.2,
+      vy: 2.0 + Math.random() * 1.4,
+      trail: [],
+      caught: false
+    };
   }
 
-  // Event listeners
-  addBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    addLog();
-  });
+  function spawnGiftFromAnimal(a) {
+    if (droppedGifts.length >= 4) return;
+    const key = a.gifts[Math.floor(Math.random() * a.gifts.length)];
+    const gx = Math.max(16, Math.min(182, Math.round(a.curX + (a.fireSide > 0 ? a.w + 2 : -10))));
+    const gy = Math.max(134, Math.min(176, Math.round(a.curY + a.h - 9)));
+    if (Math.hypot(gx - FIRE_CX, gy - FIRE_CY) < 22) return;
+    droppedGifts.push({ key, x: gx, y: gy, age: 0 });
+    showHint(`Ooh! A ${GIFTS[key].label.toLowerCase()} appeared`, 2200);
+  }
 
-  undoBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    undoLog();
-  });
+  function collectGift(idx) {
+    const g = droppedGifts[idx];
+    droppedGifts.splice(idx, 1);
+    collectedGifts[g.key] = (collectedGifts[g.key] || 0) + 1;
+    persistSave();
+    renderGiftShelf();
+    jarBtn.classList.remove('pop');
+    void jarBtn.offsetWidth;
+    jarBtn.classList.add('pop');
+    playSoftChime(783.99, 0.22);
+    setTimeout(() => playSoftChime(1046.5, 0.28), 65);
+    showHint(`Collected ${GIFTS[g.key].label}!`, 1900);
+    // Sparkle burst where gift was picked up
+    for (let i = 0; i < 6; i++) {
+      embers.push({
+        x: g.x + 4, y: g.y + 4,
+        vx: (Math.random() - 0.5) * 1.6, vy: -1 - Math.random() * 1.2,
+        life: 0, maxLife: 10, hot: true
+      });
+    }
+  }
 
-  muteBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleMute();
-  });
+  function reactAnimal(a) {
+    ensureAudio();
+    if (a.id === 'frog') {
+      playGuitarChord();
+      musicNotes.push({ x: a.curX + 18, y: a.curY + 6, vy: -1.3, life: 0, maxLife: 18 });
+      musicNotes.push({ x: a.curX + 22, y: a.curY + 10, vy: -1.1, life: 0, maxLife: 16 });
+    } else {
+      playSoftChime(a.noteFreq * (a.id === 'bear' ? 1.2 : 1.0));
+    }
+    a.reaction = { icon: a.icon, age: 0, maxAge: 16 };
+    a.hopOffset = -2;
+    a.nameShowFrames = 36;
+    if (a.dozing) a.dozing = false;
+    openNamePopover(a);
+  }
+
+  // Events
+  addBtn.addEventListener('click', (e) => { e.stopPropagation(); addLog(); });
+  undoBtn.addEventListener('click', (e) => { e.stopPropagation(); undoLog(); });
+  jarBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleJarPopover(); });
+  timeBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleTimeOfDay(); });
+  rainBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleRain(); });
+  muteBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); });
+
+  function pointerToCanvas(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * W,
+      y: ((e.clientY - rect.top) / rect.height) * H
+    };
+  }
 
   canvas.addEventListener('pointerdown', (e) => {
     ensureAudio();
-    const rect = canvas.getBoundingClientRect();
-    const cx = ((e.clientX - rect.left) / rect.width) * W;
-    const cy = ((e.clientY - rect.top) / rect.height) * H;
+    const { x: cx, y: cy } = pointerToCanvas(e);
 
-    // 1. Check animals first (reverse order so front-most wins, generous mobile padding!)
+    // 1. Catch shooting star! (generous hit radius!)
+    if (shootingStar && !shootingStar.caught) {
+      if (Math.hypot(cx - shootingStar.x, cy - shootingStar.y) < 19) {
+        shootingStar.caught = true;
+        playStarCatch();
+        spawnSparkBurst(14, shootingStar.y);
+        setTempStatus('You caught a shooting star!', 3400);
+        const frog = ANIMALS.find(a => a.id === 'frog');
+        if (!frogUnlocked) {
+          frogUnlocked = true;
+          frog.present = true;
+          frog.leaving = false;
+          frog.curX = frog.startX; frog.curY = frog.startY;
+          persistSave();
+          setTimeout(() => setTempStatus('A secret frog with a guitar arrived!', 3800), 1200);
+          setTimeout(playGuitarChord, 1600);
+        } else {
+          frog.reaction = { icon: 'star', age: 0, maxAge: 18 };
+          showHint('Make a wish!', 2200);
+        }
+        return;
+      }
+    }
+
+    // 2. Collect dropped gift!
+    for (let i = droppedGifts.length - 1; i >= 0; i--) {
+      const g = droppedGifts[i];
+      if (cx >= g.x - 6 && cx <= g.x + 15 && cy >= g.y - 6 && cy <= g.y + 15) {
+        collectGift(i);
+        return;
+      }
+    }
+
+    // 3. Grab & HOLD raccoon's marshmallow to roast over the fire!
+    const rac = ANIMALS.find(a => a.id === 'raccoon');
+    if (rac.present && !rac.leaving && rac.arrived && devastatedTimer <= 0) {
+      if (Math.hypot(cx - marshWorldX, cy - marshWorldY) < 14) {
+        roasting = true;
+        roastState = roastProgress >= 100 ? 'burnt' : (roastProgress >= 34 ? 'golden' : 'raw');
+        canvas.setPointerCapture?.(e.pointerId);
+        closeNamePopover();
+        jarPopover.classList.remove('open');
+        showHint('Hold to toast — release when golden!', 2000);
+        return;
+      }
+    }
+
+    // 4. Tap animal (react + show/edit name bubble!)
     const hitPad = 6;
     for (let i = ANIMALS.length - 1; i >= 0; i--) {
       const a = ANIMALS[i];
@@ -1667,62 +2404,145 @@
       }
     }
 
-    // 2. Check campfire ring & flames
+    // 5. Close popovers or stoke campfire!
+    if (namePopover.classList.contains('open') || jarPopover.classList.contains('open')) {
+      closeNamePopover();
+      jarPopover.classList.remove('open');
+      return;
+    }
+
     if (cx >= FIRE_CX - 28 && cx <= FIRE_CX + 28 && cy >= FIRE_CY - 46 && cy <= FIRE_CY + 16) {
       addLog();
-      return;
     }
   });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (e.code === 'Space' || e.key === '+' || e.key === '=') {
-      e.preventDefault();
-      addLog();
-    } else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
-      undoLog();
-    } else if (e.key === 'm' || e.key === 'M') {
-      toggleMute();
+  function finishRoasting() {
+    if (!roasting) return;
+    roasting = false;
+    const rac = ANIMALS.find(a => a.id === 'raccoon');
+    if (roastProgress >= 100) {
+      roastState = 'burnt';
+      devastatedTimer = 42; // cries sadly for ~5.2s before getting a fresh one!
+      rac.reaction = { icon: 'sad', age: 0, maxAge: 28 };
+      playSadTrombone();
+      showHint('Oh no! Burnt marshmallow...', 2600);
+    } else if (roastProgress >= 34) {
+      roastState = 'golden';
+      rac.reaction = { icon: 'gold', age: 0, maxAge: 24 };
+      rac.hopOffset = -3;
+      playStarCatch();
+      showHint('Perfect golden marshmallow!', 2400);
+      spawnSparkBurst(8, FIRE_CY - 12);
+      // Reset to fresh after admiring it briefly
+      setTimeout(() => { if (!roasting && devastatedTimer <= 0) { roastProgress = 0; roastState = 'raw'; } }, 4500);
     }
+  }
+
+  canvas.addEventListener('pointerup', finishRoasting);
+  canvas.addEventListener('pointercancel', finishRoasting);
+  window.addEventListener('pointerup', finishRoasting);
+
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement === nameInput) {
+      if (e.key === 'Escape') closeNamePopover();
+      return;
+    }
+    if (e.code === 'Space' || e.key === '+' || e.key === '=') { e.preventDefault(); addLog(); }
+    else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') undoLog();
+    else if (e.key === 'm' || e.key === 'M') toggleMute();
+    else if (e.key === 'r' || e.key === 'R') toggleRain();
+    else if (e.key === 't' || e.key === 'T') cycleTimeOfDay();
+    else if (e.key === 'g' || e.key === 'G') toggleJarPopover();
+    else if (e.key === 'Escape') { closeNamePopover(); jarPopover.classList.remove('open'); }
   });
 
   // ---------------------------------------------------------------------------
-  // Simulation Tick (runs at cozy 8 fps)
+  // Simulation Tick (8 fps cozy pixel heartbeat)
   // ---------------------------------------------------------------------------
   function stepSimulation(now) {
     frameCount++;
     const idleSec = (now - lastActionTime) / 1000;
+    const lateNight = isLateNightNow();
 
-    // Slowly burn down the fire if left alone (starts softly after 9 seconds idle)
+    // Fire slowly burns down when left alone (faster slightly in rain!)
     if (idleSec > 9 && heat > 0.2) {
-      const burnRate = 0.011; // ~0.088 per second -> noticeable dim & sleepy animals!
-      heat = Math.max(0.2, heat - burnRate);
-      // Gradually let visual logs burn down when heat sinks well below them
-      if (logs > 0 && heat < logs - 0.85) {
-        // Keep logs count as fuel that's dwindling gently toward 0 when totally neglected
-        if (idleSec > 28 && frameCount % 22 === 0 && logs > 0) {
-          logs = Math.max(0, logs - 1);
-        }
-      }
+      const burn = rainMode ? 0.022 : 0.011;
+      heat = Math.max(0.2, heat - burn);
       updateAudioBed();
     }
 
-    // Update animal arrival, leaving, idle cycles & dozing
+    // Marshmallow roasting tick!
+    if (devastatedTimer > 0) {
+      devastatedTimer--;
+      if (devastatedTimer === 0) {
+        roastProgress = 0;
+        roastState = 'raw';
+      }
+    } else if (roasting && heat >= 1.2) {
+      const rate = 2.6 + Math.min(2.2, heat * 0.2); // reaches golden ~1.6s, burnt ~4.2s!
+      roastProgress = Math.min(100, roastProgress + rate);
+      if (roastProgress >= 34 && roastProgress < 37) {
+        playSoftChime(659.25, 0.2);
+      }
+      if (roastProgress >= 72 && Math.random() < 0.55) {
+        smoke.push({ x: FIRE_CX + 3, y: FIRE_CY - 18, vy: -1.3, life: 0, maxLife: 10 });
+      }
+      if (roastProgress >= 100) {
+        finishRoasting();
+      }
+    }
+
+    // Shooting stars (appear at night & occasionally sunset!)
+    const tod = currentTodKey();
+    if (shootingStar) {
+      shootingStar.trail.unshift({ x: shootingStar.x, y: shootingStar.y });
+      if (shootingStar.trail.length > 14) shootingStar.trail.pop();
+      shootingStar.x += shootingStar.vx;
+      shootingStar.y += shootingStar.vy;
+      if (shootingStar.caught || shootingStar.x < -16 || shootingStar.y > 118) {
+        shootingStar = null;
+        nextStarTimer = 110 + Math.floor(Math.random() * 120);
+      }
+    } else if (!rainMode && (tod === 'night' || tod === 'sunset')) {
+      if (--nextStarTimer <= 0) spawnShootingStar();
+    }
+
+    // Gift spawning from cozy settled animals
+    const presentAnimals = ANIMALS.filter(a => a.present && !a.leaving && a.arrived);
+    if (presentAnimals.length > 0 && heat >= 1.5 && droppedGifts.length < 3) {
+      if (--giftSpawnTimer <= 0) {
+        const giver = presentAnimals[Math.floor(Math.random() * presentAnimals.length)];
+        spawnGiftFromAnimal(giver);
+        giftSpawnTimer = 120 + Math.floor(Math.random() * 90);
+      }
+    }
+    for (const g of droppedGifts) g.age++;
+
+    // Animals movement, rain huddle, blankets, & idle animations
+    const bunny = ANIMALS.find(a => a.id === 'bunny');
+    const fox = ANIMALS.find(a => a.id === 'fox');
     const heatRatio = Math.max(0, Math.min(1, heat / 10));
+
     for (const a of ANIMALS) {
       if (a.hopOffset < 0) a.hopOffset = Math.min(0, a.hopOffset + 1);
-
+      if (a.nameShowFrames > 0) a.nameShowFrames--;
       if (a.reaction) {
         a.reaction.age++;
         if (a.reaction.age >= a.reaction.maxAge) a.reaction = null;
       }
-
       if (!a.present) continue;
 
-      const targetX = a.leaving ? a.startX : a.homeX;
-      const targetY = a.leaving ? a.startY : a.homeY;
-      const dx = targetX - a.curX;
-      const dy = targetY - a.curY;
+      let tx = a.leaving ? a.startX : (rainMode ? a.rainX : a.homeX);
+      let ty = a.leaving ? a.startY : (rainMode ? a.rainY : a.homeY);
+
+      // Late at night when sleepy: fox scoots right over beside the bunny to drape its tail!
+      if (!a.leaving && !rainMode && lateNight && a.id === 'fox' && bunny.present && !bunny.leaving && a.dozing && bunny.dozing) {
+        tx = bunny.homeX + 18;
+        ty = bunny.homeY - 2;
+      }
+
+      const dx = tx - a.curX;
+      const dy = ty - a.curY;
       const dist = Math.hypot(dx, dy);
 
       if (dist > 0.8) {
@@ -1731,442 +2551,539 @@
         const step = Math.min(speed, dist);
         a.curX += (dx / dist) * step;
         a.curY += (dy / dist) * step;
-        // Cute hop bounce while walking in!
-        if (a.id === 'bunny') {
-          a.hopOffset = (frameCount % 2 === 0) ? -4 : 0;
-        } else if (a.id !== 'owl') {
-          a.hopOffset = (frameCount % 2 === 0) ? -1 : 0;
-        }
+        if (a.id === 'bunny' || a.id === 'frog') a.hopOffset = (frameCount % 2 === 0) ? -4 : 0;
+        else if (a.id !== 'owl') a.hopOffset = (frameCount % 2 === 0) ? -1 : 0;
       } else {
-        a.curX = targetX;
-        a.curY = targetY;
-        if (a.leaving) {
-          a.present = false;
-          a.leaving = false;
-          a.arrived = false;
-          continue;
-        }
+        a.curX = tx; a.curY = ty;
+        if (a.leaving) { a.present = false; a.leaving = false; a.arrived = false; continue; }
         a.arrived = true;
 
-        // Animals doze off as the fire burns down (or if left alone awhile)
-        const sleepThreshold = Math.max(0.55, a.threshold - 1.25);
-        const sleepyIdle = idleSec > 18 + (10 - a.threshold) * 1.4;
-        if (!a.reaction) {
-          if (heat < sleepThreshold || (sleepyIdle && heat < logs - 0.15) || heat < 0.75) {
-            a.dozing = true;
-          } else if (heat > sleepThreshold + 0.5 && !sleepyIdle) {
-            a.dozing = false;
-          }
+        if (!rainMode && !a.reaction) {
+          const sleepThreshold = Math.max(0.55, a.threshold - 1.25);
+          const sleepyIdle = idleSec > (lateNight ? 8 : 18) + (10 - (a.secret ? 10 : a.threshold)) * 1.1;
+          if (heat < sleepThreshold || sleepyIdle || heat < 0.75) a.dozing = true;
+          else if (heat > sleepThreshold + 0.5 && !sleepyIdle) a.dozing = false;
         }
       }
 
-      // Idle blink & secondary animation timers
       if (!a.dozing && a.arrived) {
         if (a.blinkFrames > 0) a.blinkFrames--;
-        else if (--a.blinkTimer <= 0) {
-          a.blinkFrames = 2;
-          a.blinkTimer = 14 + Math.floor(Math.random() * 24);
-        }
-
+        else if (--a.blinkTimer <= 0) { a.blinkFrames = 2; a.blinkTimer = 14 + Math.floor(Math.random() * 24); }
         if (a.altFrames > 0) a.altFrames--;
-        else if (--a.altTimer <= 0) {
-          a.altFrames = 4;
-          a.altTimer = 14 + Math.floor(Math.random() * 20);
+        else if (--a.altTimer <= 0) { a.altFrames = 4; a.altTimer = 14 + Math.floor(Math.random() * 20); }
+
+        // Frog gently strums tiny musical notes!
+        if (a.id === 'frog' && frameCount % 22 === 0) {
+          musicNotes.push({ x: a.curX + 20, y: a.curY + 8, vy: -0.9, life: 0, maxLife: 16 });
         }
       }
     }
 
-    // Update falling logs
+    // Track marshmallow world position for dragging/hitting
+    const rac = ANIMALS.find(a => a.id === 'raccoon');
+    if (rac.present && !rac.leaving) {
+      if (roasting) {
+        marshWorldX = FIRE_CX + 6;
+        marshWorldY = FIRE_CY - 16;
+      } else {
+        const bob = rac.dozing ? 3 : (rac.altFrames > 0 ? -1 : 0);
+        marshWorldX = Math.round(rac.curX) - 12;
+        marshWorldY = Math.round(rac.curY + rac.hopOffset) + 4 + bob + (rac.dozing ? 3 : 0);
+      }
+    }
+
+    // Rain updates
+    if (rainMode) {
+      for (const d of rainDrops) {
+        d.x -= 1.8;
+        d.y += d.spd;
+        // Bounce off raised giant mushroom cap!
+        const inCap = d.x >= 28 && d.x <= 172 && d.y >= 68 && d.y <= 106;
+        if (inCap && Math.abs(d.y - mushCapTopY(d.x)) < 9) {
+          rainRipples.push({ x: Math.round(d.x), y: mushCapTopY(d.x), life: 0, maxLife: 4 });
+          d.y = -4; d.x = Math.random() * 230;
+          continue;
+        }
+        if (d.y > 186 || d.x < -10) {
+          if (d.y > 130 && d.y < 186 && Math.random() < 0.32 && (d.x < 34 || d.x > 166)) {
+            rainRipples.push({ x: Math.round(d.x), y: Math.round(d.y), life: 0, maxLife: 4 });
+          }
+          d.y = -4 - Math.random() * 14;
+          d.x = Math.random() * 230;
+        }
+      }
+      // Extra sizzling steam in the rain!
+      if (heat > 0.25 && Math.random() < 0.65) {
+        smoke.push({ x: FIRE_CX + (Math.random() - 0.5) * 12, y: FIRE_CY - 8, vy: -1.4, life: 0, maxLife: 11, steam: true });
+      }
+    }
+    for (let i = rainRipples.length - 1; i >= 0; i--) {
+      if (++rainRipples[i].life >= rainRipples[i].maxLife) rainRipples.splice(i, 1);
+    }
+
+    // Falling logs
     for (let i = fallingLogs.length - 1; i >= 0; i--) {
       const fl = fallingLogs[i];
-      fl.y += fl.vy;
-      fl.vy += 2.1;
-      fl.rot = (fl.rot + 1) % 4;
+      fl.y += fl.vy; fl.vy += 2.1; fl.rot = (fl.rot + 1) % 4;
       if (fl.y >= FIRE_CY - 2) {
         spawnSparkBurst(11, FIRE_CY - 4);
         smoke.push({ x: FIRE_CX - 2, y: FIRE_CY - 8, vy: -1.1, life: 0, maxLife: 12 });
-        smoke.push({ x: FIRE_CX + 3, y: FIRE_CY - 10, vy: -1.0, life: 0, maxLife: 14 });
         playLogThud();
         fallingLogs.splice(i, 1);
       }
     }
 
-    // Spawn ambient rising embers scaled to heat
-    const emberChance = heat > 0.4 ? (0.3 + heatRatio * 0.7) : 0.08;
-    if (Math.random() < emberChance) {
+    // Embers & smoke
+    if (Math.random() < (heat > 0.4 ? (0.3 + heatRatio * 0.7) : 0.08) * (rainMode ? 0.45 : 1)) {
       embers.push({
         x: FIRE_CX + (Math.random() - 0.5) * (6 + heatRatio * 12),
         y: FIRE_CY - 6 - Math.random() * (6 + heatRatio * 14),
         vx: (Math.random() - 0.5) * 0.75,
         vy: -1.0 - Math.random() * (0.9 + heatRatio * 1.1),
-        life: 0,
-        maxLife: 14 + Math.floor(Math.random() * 22),
-        hot: Math.random() > 0.4
+        life: 0, maxLife: 14 + Math.floor(Math.random() * 20), hot: Math.random() > 0.4
       });
     }
-    if (embers.length > 42) embers.splice(0, embers.length - 42);
-
+    if (embers.length > 44) embers.splice(0, embers.length - 44);
     for (let i = embers.length - 1; i >= 0; i--) {
       const em = embers[i];
       em.x += em.vx + Math.sin(frameCount * 0.45 + i * 1.7) * 0.45;
-      em.y += em.vy;
-      em.life++;
+      em.y += em.vy; em.life++;
       if (em.life >= em.maxLife || em.y < 18) embers.splice(i, 1);
     }
 
-    // Occasional gentle wisps of dithered smoke
     if (heat > 0.15 && Math.random() < 0.24) {
-      smoke.push({
-        x: FIRE_CX + (Math.random() - 0.5) * 6,
-        y: FIRE_CY - 14 - heatRatio * 18,
-        vy: -0.95 - Math.random() * 0.35,
-        life: 0,
-        maxLife: 18 + Math.floor(Math.random() * 12)
-      });
+      smoke.push({ x: FIRE_CX + (Math.random() - 0.5) * 6, y: FIRE_CY - 14 - heatRatio * 16, vy: -0.95, life: 0, maxLife: 18 });
     }
     for (let i = smoke.length - 1; i >= 0; i--) {
       const s = smoke[i];
-      s.y += s.vy;
-      s.x += Math.sin(frameCount * 0.2 + i) * 0.45 + 0.18;
-      s.life++;
+      s.y += s.vy; s.x += Math.sin(frameCount * 0.2 + i) * 0.45 + 0.18; s.life++;
       if (s.life >= s.maxLife || s.y < 12) smoke.splice(i, 1);
     }
 
-    // Keep UI synced as fire slowly cools
+    for (let i = musicNotes.length - 1; i >= 0; i--) {
+      const n = musicNotes[i];
+      n.y += n.vy; n.x += Math.sin(frameCount * 0.5 + i) * 0.45; n.life++;
+      if (n.life >= n.maxLife) musicNotes.splice(i, 1);
+    }
+
     if (frameCount % 6 === 0) refreshUI();
+    renderNameBubbles();
+  }
+
+  // Giant mushroom cap curve (raised cleanly above all animals including the owl!)
+  function mushCapTopY(x) {
+    const nx = (x - 100) / 74;
+    if (Math.abs(nx) > 1) return 999;
+    return Math.round(69 + Math.pow(nx, 2) * 34);
   }
 
   // ---------------------------------------------------------------------------
-  // Full 200x200 Dithered Pixel Scene Renderer (NO gradients, NO blur!)
+  // Full 200x200 Dithered Pixel Scene Renderer
   // ---------------------------------------------------------------------------
   function renderScene() {
-    // Flickering fire heat (discrete stepped pulse at 8 fps)
-    const flicker =
-      Math.sin(frameCount * 1.7) * 0.045 +
-      Math.cos(frameCount * 2.9) * 0.03 +
-      (Math.random() - 0.5) * 0.035;
+    const tod = TOD_CONFIGS[currentTodKey()];
+    const flicker = Math.sin(frameCount * 1.7) * 0.045 + Math.cos(frameCount * 2.9) * 0.03;
     const hNorm = Math.max(0, Math.min(1, heat / 10));
-    const glowScale = heat <= 0.1 ? 0.18 : (0.34 + hNorm * 0.88 + flicker);
+    const glowScale = (heat <= 0.1 ? 0.18 : (0.34 + hNorm * 0.88 + flicker)) * (rainMode ? 0.78 : 1);
 
-    // Radii of dithered light pools expanding across the clearing as logs are added
     const groundRX = 28 + glowScale * 76;
     const groundRY = 11 + glowScale * 30;
-    const skyWarmR = 30 + glowScale * 66;
+    const skyRamp = rainMode ? [C.void, C.navy, C.deepTeal, C.teal] : tod.skyRamp;
 
-    // 1. Night Sky, Stars, Crescent Moon & Moonlight Halo
+    // 1. Sky with heavy Bayer dithering + celestial body
     for (let y = 0; y < 130; y++) {
-      const skyBaseT = Math.pow(y / 128, 1.35) * 0.68;
+      const baseT = Math.pow(y / 122, 1.15) * (rainMode ? 0.72 : 0.92);
       for (let x = 0; x < W; x++) {
-        let t = skyBaseT;
-
-        // Subtle atmospheric band texture reminiscent of Glen Orrin sky
-        const cloudWave = Math.sin(x * 0.03 + y * 0.06) * 0.045;
-        t += cloudWave;
-
-        // Crescent moon dithered halo
-        const dm = Math.hypot(x - MOON_X, y - MOON_Y);
-        if (dm < 46) {
-          const halo = Math.pow(1 - dm / 46, 1.9) * 0.42;
-          t += halo;
-        }
-
-        // Subtle cozy horizon haze right behind the roaring campfire (no sparse red specks in high sky)
-        const df = Math.hypot((x - FIRE_CX) * 0.9, (y - (FIRE_CY - 16)) * 1.35);
-        let col = ditherRamp(t, x, y, SKY_RAMP);
-        if (heat > 1.8 && y > 92 && df < skyWarmR * 0.78) {
-          const warm = Math.pow(1 - df / (skyWarmR * 0.78), 2.1) * (0.12 + hNorm * 0.34);
-          if (warm > bayer(x, y)) col = hNorm > 0.75 && df < 34 ? C.emberDeep : C.teal;
-        }
-
-        putPx(x, y, col);
+        let t = baseT + Math.sin(x * 0.03 + y * 0.06) * 0.04;
+        const dm = Math.hypot(x - tod.celX, y - tod.celY);
+        if (!rainMode && dm < 46) t += Math.pow(1 - dm / 46, 1.9) * 0.36;
+        // Storm clouds band at top in rain mode
+        if (rainMode && y < 44) t -= Math.pow(1 - y / 44, 1.5) * 0.45;
+        putPx(x, y, ditherRamp(t, x, y, skyRamp));
       }
     }
 
-    // Crisp crescent moon (with tiny subtle shaded edge)
-    for (let y = MOON_Y - MOON_R; y <= MOON_Y + MOON_R; y++) {
-      for (let x = MOON_X - MOON_R; x <= MOON_X + MOON_R; x++) {
-        const d1 = Math.hypot(x - MOON_X, y - MOON_Y);
-        const d2 = Math.hypot(x - (MOON_X + 5.2), y - (MOON_Y - 3.6));
-        if (d1 <= MOON_R && d2 >= MOON_R * 0.88) {
-          const edge = d1 > MOON_R - 1.5 || d2 < MOON_R * 0.96;
-          putPx(x, y, edge ? ditherMix(C.creamShade, C.cream, 0.55, x, y) : C.cream);
+    // Moon or Sun
+    if (!rainMode) {
+      const cx = tod.celX, cy = tod.celY, cr = tod.celR;
+      if (tod.celestial === 'moon') {
+        for (let y = cy - cr; y <= cy + cr; y++) {
+          for (let x = cx - cr; x <= cx + cr; x++) {
+            const d1 = Math.hypot(x - cx, y - cy);
+            const d2 = Math.hypot(x - (cx + 5.2), y - (cy - 3.6));
+            if (d1 <= cr && d2 >= cr * 0.88) {
+              putPx(x, y, (d1 > cr - 1.5 || d2 < cr * 0.96) ? ditherMix(C.creamShade, C.cream, 0.55, x, y) : C.cream);
+            }
+          }
+        }
+      } else {
+        const sunCore = tod.celestial === 'sun-set' ? C.fireAmber : C.cream;
+        const sunEdge = tod.celestial === 'sun-set' ? C.fireOrange : C.sunGold;
+        for (let y = cy - cr; y <= cy + cr; y++) {
+          for (let x = cx - cr; x <= cx + cr; x++) {
+            const d = Math.hypot(x - cx, y - cy);
+            if (d <= cr) {
+              putPx(x, y, d > cr - 2.2 ? ditherMix(sunCore, sunEdge, 0.65, x, y) : sunCore);
+            }
+          }
         }
       }
     }
 
-    // Twinkling stars
-    for (const s of STARS) {
-      const wave = Math.sin(frameCount * s.rate * 0.55 + s.phase);
-      if (wave < -0.35) continue;
-      if (pineMask[s.y * W + s.x] !== 0) continue;
-      const bright = wave > 0.55;
-      putPx(s.x, s.y, bright ? C.cream : C.creamShade);
-      if (s.big && wave > 0.72) {
-        putPx(s.x - 1, s.y, C.sage);
-        putPx(s.x + 1, s.y, C.sage);
-        putPx(s.x, s.y - 1, C.sage);
-        putPx(s.x, s.y + 1, C.sage);
+    // Stars (bright at night, faint in morning/sunset, hidden in day/rain)
+    if (!rainMode && tod.stars > 0) {
+      for (const s of STARS) {
+        const wave = Math.sin(frameCount * s.rate * 0.55 + s.phase);
+        if (wave < -0.35 + (1 - tod.stars) * 0.9) continue;
+        if (pineMask[s.y * W + s.x] !== 0) continue;
+        putPx(s.x, s.y, wave > 0.55 ? C.cream : C.creamShade);
+        if (s.big && tod.stars > 0.6 && wave > 0.72) {
+          putPx(s.x - 1, s.y, C.sage); putPx(s.x + 1, s.y, C.sage);
+          putPx(s.x, s.y - 1, C.sage); putPx(s.x, s.y + 1, C.sage);
+        }
       }
     }
 
-    // 2. Distant Hills & Rolling Mid Hills (heavy ordered Bayer shading!)
+    // Shooting star streak!
+    if (shootingStar && !shootingStar.caught) {
+      for (let i = shootingStar.trail.length - 1; i >= 0; i--) {
+        const pt = shootingStar.trail[i];
+        const fade = 1 - i / shootingStar.trail.length;
+        const col = fade > 0.7 ? C.cream : (fade > 0.35 ? C.fireAmber : C.sage);
+        if (fade > bayer(Math.round(pt.x), Math.round(pt.y)) * 0.75) {
+          putPx(Math.round(pt.x), Math.round(pt.y), col);
+        }
+      }
+      const hx = Math.round(shootingStar.x), hy = Math.round(shootingStar.y);
+      putPx(hx, hy, C.cream);
+      putPx(hx + 1, hy, C.cream); putPx(hx - 1, hy, C.fireAmber);
+      putPx(hx, hy - 1, C.fireAmber); putPx(hx, hy + 1, C.fireAmber);
+    }
+
+    // 2. Hills
+    const hillFar = rainMode ? TOD_CONFIGS.night.hillFar : tod.hillFar;
+    const hillMid = rainMode ? TOD_CONFIGS.night.hillMid : tod.hillMid;
     for (let x = 0; x < W; x++) {
       const top = hillFarY[x];
-      const nextTop = hillFarY[Math.min(W - 1, x + 1)];
-      const sunSlope = nextTop < top ? 0.14 : -0.06; // subtle moonlit ridge side
+      const slope = hillFarY[Math.min(W - 1, x + 1)] < top ? 0.14 : -0.06;
       for (let y = top; y < groundTopY[x] + 2; y++) {
-        const depth = (y - top) / 36;
-        let t = Math.max(0, 0.82 - depth * 0.68 + sunSlope);
-        if (y - top <= 1 && Math.abs(x - MOON_X) < 88) t += 0.16;
-        putPx(x, y, ditherRamp(t, x, y, HILL_FAR_RAMP));
+        let t = Math.max(0, 0.82 - ((y - top) / 36) * 0.68 + slope);
+        if (y - top <= 1 && Math.abs(x - tod.celX) < 88) t += 0.15;
+        putPx(x, y, ditherRamp(t, x, y, hillFar));
       }
-
       const mTop = hillMidY[x];
       for (let y = mTop; y < groundTopY[x] + 3; y++) {
-        const depth = (y - mTop) / 18;
-        const t = Math.max(0, 0.65 - depth * 0.58);
-        putPx(x, y, ditherRamp(t, x, y, HILL_MID_RAMP));
+        putPx(x, y, ditherRamp(Math.max(0, 0.65 - ((y - mTop) / 18) * 0.58), x, y, hillMid));
       }
     }
 
-    // 3. Background & Foreground Pine Silhouettes (with warm trunk rim-light!)
+    // 3. Pines
     for (let y = 0; y < 146; y++) {
       for (let x = 0; x < W; x++) {
         const m = pineMask[y * W + x];
         if (m === 0) continue;
         if (m === 1) {
-          // Background misty pines
-          const t = 0.25 + (1 - (y / 140)) * 0.22;
-          putPx(x, y, ditherMix(C.pineDark, C.teal, t, x, y));
+          putPx(x, y, ditherMix(C.pineDark, rainMode ? C.teal : hillFar[2] || C.teal, 0.25 + (1 - y / 140) * 0.22, x, y));
         } else if (m === 2) {
-          // Foreground deep pine foliage with moon/fire edge bounce
           const distFire = Math.hypot((x - FIRE_CX) * 0.9, (y - FIRE_CY) * 0.85);
           const edgeL = x > 0 && pineMask[y * W + x - 1] === 0;
           const edgeR = x < W - 1 && pineMask[y * W + x + 1] === 0;
           const facesFire = (x < FIRE_CX && edgeR) || (x > FIRE_CX && edgeL);
-
           let col = C.pineDark;
           if (y < 95 && bayer(x, y) < 0.22) col = C.pineMid;
           if (y > 96 && distFire < groundRX * 1.15) {
             const warm = Math.pow(1 - distFire / (groundRX * 1.15), 1.8) * (0.28 + hNorm * 0.5);
-            if (facesFire) {
-              col = ditherMix(C.pineMid, hNorm > 0.45 ? C.fireOrange : C.emberDeep, Math.min(0.85, warm * 1.3), x, y);
-            } else {
-              col = ditherMix(C.pineDark, C.forestMid, warm * 0.75, x, y);
-            }
+            col = facesFire
+              ? ditherMix(C.pineMid, hNorm > 0.45 ? C.fireOrange : C.emberDeep, Math.min(0.85, warm * 1.3), x, y)
+              : ditherMix(C.pineDark, C.forestMid, warm * 0.75, x, y);
           }
           putPx(x, y, col);
         } else if (m === 3) {
-          // Foreground trunk catching warm campfire orange on the inward side
           const distFire = Math.hypot(x - FIRE_CX, y - FIRE_CY);
-          const innerSide = (x < FIRE_CX && pineMask[y * W + x + 1] !== 3) || (x > FIRE_CX && pineMask[y * W + x - 1] !== 3);
           const warm = Math.max(0, 1 - distFire / (groundRX * 1.1)) * (0.35 + hNorm * 0.65);
-          let col = C.barkDark;
-          if (innerSide && warm > 0.15) {
-            col = ditherMix(C.barkMid, hNorm > 0.55 ? C.fireOrange : C.emberDeep, warm * 0.85, x, y);
-          } else {
-            col = ditherMix(C.barkDark, C.barkMid, warm * 0.5, x, y);
-          }
-          putPx(x, y, col);
+          putPx(x, y, ditherMix(C.barkDark, hNorm > 0.55 ? C.fireOrange : C.barkMid, warm * 0.75, x, y));
         }
       }
     }
 
-    // 4. Owl's Branch (with subtle firelight underside!)
+    // 4. Owl branch
     for (let y = 70; y < 96; y++) {
       for (let x = 142; x < W; x++) {
         const b = branchMask[y * W + x];
         if (b === 0) continue;
-        if (b === 3) {
-          putPx(x, y, bayer(x, y) < 0.3 ? C.pineMid : C.pineDark);
-        } else if (b === 2) {
-          const moonCatch = Math.max(0, 1 - Math.abs(x - 158) / 22) * 0.35;
-          putPx(x, y, ditherMix(C.barkMid, C.barkLight, moonCatch, x, y));
-        } else {
-          const warm = hNorm * Math.max(0, 1 - (x - 144) / 38) * 0.55;
-          putPx(x, y, ditherMix(C.barkDark, C.barkMid, warm, x, y));
-        }
+        if (b === 3) putPx(x, y, bayer(x, y) < 0.3 ? C.pineMid : C.pineDark);
+        else if (b === 2) putPx(x, y, ditherMix(C.barkMid, C.barkLight, Math.max(0, 1 - Math.abs(x - 158) / 22) * 0.35, x, y));
+        else putPx(x, y, ditherMix(C.barkDark, C.barkMid, hNorm * 0.4, x, y));
       }
     }
 
-    // 5. Forest Floor Ground with Expanding Bayer-Dithered Campfire Glow!
+    // 5. Forest Floor with Bayer-dithered firelight glow
+    const gBase = rainMode ? C.forestDark : tod.groundBase;
     for (let x = 0; x < W; x++) {
-      const gTop = groundTopY[x];
-      for (let y = gTop; y < H; y++) {
-        const dx = (x - FIRE_CX) / groundRX;
-        const dy = (y - FIRE_CY) / groundRY;
-        const dist = Math.hypot(dx, dy);
-
-        // Soft organic dithered texture across the moss
+      for (let y = groundTopY[x]; y < H; y++) {
+        const dist = Math.hypot((x - FIRE_CX) / groundRX, (y - FIRE_CY) / groundRY);
         const tex = (hash2(x >> 1, y >> 1) - 0.5) * 0.06;
-        let light = Math.max(0, 1 - dist) + tex;
-
+        const light = Math.max(0, 1 - dist) + tex;
         let col;
-        if (light <= 0.06) {
-          col = y > 176 ? ditherMix(C.forestDark, C.void, (y - 176) / 24, x, y) : C.forestDark;
-        } else if (light < 0.32) {
-          col = ditherMix(C.forestDark, C.forestMid, (light - 0.06) / 0.26, x, y);
-        } else if (light < 0.56) {
-          col = ditherMix(C.forestMid, C.forestLit, (light - 0.32) / 0.24, x, y);
-        } else if (light < 0.76) {
-          col = ditherMix(C.forestLit, C.forestGlow, (light - 0.56) / 0.2, x, y);
-        } else if (light < 0.9) {
-          const t = (light - 0.76) / 0.14;
-          col = heat > 0.6 ? ditherMix(C.forestGlow, C.fireRed, t * 0.55, x, y) : C.forestGlow;
-        } else {
-          const t = Math.min(1, (light - 0.9) / 0.1);
-          col = heat > 0.8 ? ditherMix(C.fireRed, C.fireOrange, t * (0.45 + hNorm * 0.45), x, y) : C.emberDeep;
-        }
+        if (light <= 0.06) col = y > 176 ? ditherMix(gBase, C.void, (y - 176) / 24, x, y) : gBase;
+        else if (light < 0.32) col = ditherMix(gBase, C.forestMid, (light - 0.06) / 0.26, x, y);
+        else if (light < 0.56) col = ditherMix(C.forestMid, C.forestLit, (light - 0.32) / 0.24, x, y);
+        else if (light < 0.76) col = ditherMix(C.forestLit, C.forestGlow, (light - 0.56) / 0.2, x, y);
+        else if (light < 0.9) col = heat > 0.6 ? ditherMix(C.forestGlow, C.fireRed, ((light - 0.76) / 0.14) * 0.55, x, y) : C.forestGlow;
+        else col = heat > 0.8 ? ditherMix(C.fireRed, C.fireOrange, Math.min(1, (light - 0.9) / 0.1) * (0.45 + hNorm * 0.45), x, y) : C.emberDeep;
         putPx(x, y, col);
       }
     }
 
-    // Little grass tuft blades responding to the glow
     for (const g of TUFTS) {
       const dist = Math.hypot((g.x - FIRE_CX) / groundRX, (g.y - FIRE_CY) / groundRY);
       const col = dist < 0.45 ? C.forestGlow : (dist < 0.72 ? C.forestLit : (dist < 0.95 ? C.forestMid : C.pineDark));
-      putPx(g.x, g.y, col);
-      putPx(g.x, g.y - 1, col);
-      if (g.tall) {
-        putPx(g.x + 1, g.y - 1, col);
-        putPx(g.x - 1, g.y - 2, col);
-      }
+      putPx(g.x, g.y, col); putPx(g.x, g.y - 1, col);
+      if (g.tall) { putPx(g.x + 1, g.y - 1, col); putPx(g.x - 1, g.y - 2, col); }
     }
 
-    // Subtle tiny dark dirt/ash bed inside the stone ring
+    // 5b. Giant Mushroom (only in Rain mode! Stands cozy right behind clearing!)
+    if (rainMode) {
+      drawGiantMushroom();
+    }
+
+    // Dirt/ash bed inside stone ring
     for (let y = FIRE_CY - 6; y <= FIRE_CY + 6; y++) {
       for (let x = FIRE_CX - 17; x <= FIRE_CX + 17; x++) {
         const d = Math.hypot((x - FIRE_CX) / 16.5, (y - (FIRE_CY + 0.5)) / 5.5);
         if (d <= 1.0) {
           let col = C.barkDark;
           if (d < 0.68 && heat > 0.15) {
-            const emberPulse = (0.3 + hNorm * 0.65) + Math.sin(frameCount * 1.1 + x * 0.7 + y) * 0.15;
-            col = ditherMix(C.emberDeep, C.fireOrange, Math.max(0, emberPulse * (1 - d)), x, y);
-          } else {
-            col = ditherMix(C.void, C.barkDark, 1 - d * 0.6, x, y);
-          }
+            col = ditherMix(C.emberDeep, C.fireOrange, Math.max(0, (0.3 + hNorm * 0.65) * (1 - d)), x, y);
+          } else col = ditherMix(C.void, C.barkDark, 1 - d * 0.6, x, y);
           putPx(x, y, col);
         }
       }
     }
 
-    // 6. Background Stones of the Campfire Ring
+    // 6. Back stones & stacked logs
     drawStones(false);
-
-    // 7. Stacked Firewood Logs (visibly grow as you add logs!)
     drawStackedLogs(hNorm);
 
-    // 8. Back Animals (Bear & Fox stand slightly behind the flames/ring)
+    // 7. Back animals
     const bear = ANIMALS.find(a => a.id === 'bear');
     const fox = ANIMALS.find(a => a.id === 'fox');
     const bunny = ANIMALS.find(a => a.id === 'bunny');
     const owl = ANIMALS.find(a => a.id === 'owl');
     const raccoon = ANIMALS.find(a => a.id === 'raccoon');
+    const frog = ANIMALS.find(a => a.id === 'frog');
 
     if (bear.present) drawAnimal(bear, hNorm);
     if (fox.present) drawAnimal(fox, hNorm);
 
-    // 9. Animated Campfire Flames (8 fps crisp stepped pixel art!)
+    // 8. Flames & falling logs
     drawFlames(hNorm);
+    for (const fl of fallingLogs) drawFallingLog(Math.round(fl.x), Math.round(fl.y), fl.rot);
 
-    // 10. Falling Log animation
-    for (const fl of fallingLogs) {
-      drawFallingLog(Math.round(fl.x), Math.round(fl.y), fl.rot);
-    }
-
-    // 11. Front Stones of the Campfire Ring (occlude base of logs & flames!)
+    // 9. Front stones
     drawStones(true);
 
-    // 12. Rising Dithered Smoke & Bright Ember Pixels
+    // 10. Ground gifts with blinking glint pixel
+    for (const g of droppedGifts) {
+      const sp = GIFTS[g.key];
+      drawShadow(g.x + 4, g.y + 8, 4.5, 1.5);
+      drawSprite(sp.map, g.x, g.y, 0, 0);
+      if ((frameCount + g.age) % 10 < 2) {
+        putPx(g.x + 7, g.y - 1, C.cream);
+        putPx(g.x + 6, g.y, C.creamShade);
+      }
+    }
+
+    // 11. Smoke, steam & embers
     for (const s of smoke) {
       const lifeT = s.life / s.maxLife;
       const rad = 1.6 + lifeT * 3.8;
       for (let y = Math.round(s.y - rad); y <= Math.round(s.y + rad); y++) {
         for (let x = Math.round(s.x - rad); x <= Math.round(s.x + rad); x++) {
           const d = Math.hypot(x - s.x, y - s.y);
-          if (d <= rad && bayer(x, y) < (1 - lifeT) * 0.34 * (1 - d / rad)) {
-            putPx(x, y, ditherMix(C.deepTeal, C.mistTeal, 0.35, x, y));
+          if (d <= rad && bayer(x, y) < (1 - lifeT) * (s.steam ? 0.45 : 0.32) * (1 - d / rad)) {
+            putPx(x, y, s.steam ? C.sage : ditherMix(C.deepTeal, C.mistTeal, 0.35, x, y));
           }
         }
       }
     }
-
     for (const em of embers) {
       const lifeT = em.life / em.maxLife;
-      const col = lifeT < 0.35
-        ? (em.hot ? C.cream : C.fireAmber)
-        : (lifeT < 0.72 ? C.fireOrange : C.fireRed);
+      const col = lifeT < 0.35 ? (em.hot ? C.cream : C.fireAmber) : (lifeT < 0.72 ? C.fireOrange : C.fireRed);
       putPx(Math.round(em.x), Math.round(em.y), col);
-      if (lifeT < 0.28 && em.hot) {
-        putPx(Math.round(em.x), Math.round(em.y) + 1, C.fireOrange);
-      }
     }
 
-    // 13. Front Animals (Bunny, Raccoon + marshmallow stick, Owl on branch)
+    // 12. Front animals (Bunny, Fox tail blanket over Bunny!, Raccoon + Marshmallow, Frog, Owl)
     if (bunny.present) drawAnimal(bunny, hNorm);
+
+    // Special late-night scene: Fox drapes its big fluffy tail right over the sleeping bunny!
+    const cuddleTail = !rainMode && isLateNightNow() && fox.present && bunny.present && !fox.leaving && !bunny.leaving && fox.dozing && bunny.dozing && fox.arrived && bunny.arrived;
+    if (cuddleTail) {
+      drawFoxTailOverBunny(bunny.curX + 2, bunny.curY + 12);
+    }
+
     if (raccoon.present) drawAnimal(raccoon, hNorm);
+    if (frog.present) drawAnimal(frog, hNorm);
     if (owl.present) drawAnimal(owl, hNorm);
 
-    // 14. Subtle Foreground Rim (deep pine/void bottom corners like Glen Orrin)
-    for (let x = 0; x < W; x++) {
-      for (let y = fgRimY[x]; y < H; y++) {
-        const edgeMix = Math.min(1, (y - fgRimY[x]) / 6);
-        putPx(x, y, ditherMix(C.pineDark, C.void, edgeMix, x, y));
+    // Musical notes drifting from Frog's guitar!
+    for (const n of musicNotes) {
+      const col = n.life < 10 ? C.cream : C.fireAmber;
+      const nx = Math.round(n.x), ny = Math.round(n.y);
+      putPx(nx, ny, col); putPx(nx + 1, ny - 1, col);
+      putPx(nx + 1, ny - 2, col); putPx(nx + 2, ny - 2, col);
+      putPx(nx, ny - 1, col);
+    }
+
+    // 13. Roast meter bar above flames when actively holding marshmallow!
+    if (roasting) {
+      drawRoastMeter();
+    }
+
+    // 14. Rain streaks & ripples (Glen Orrin vibe!)
+    if (rainMode) {
+      for (const d of rainDrops) {
+        // Don't draw rain inside the dry sheltered area directly beneath the mushroom cap!
+        if (d.x > 34 && d.x < 166 && d.y > 114 && d.y < 160 && d.y > mushCapTopY(d.x) + 12) continue;
+        for (let s = 0; s < d.len; s++) {
+          const rx = Math.round(d.x - s * 0.22);
+          const ry = Math.round(d.y + s);
+          putPx(rx, ry, s === d.len - 1 ? C.rainStreak : C.rainDim);
+        }
+      }
+      for (const rp of rainRipples) {
+        const r = rp.life;
+        putPx(rp.x - r, rp.y, C.rainStreak);
+        putPx(rp.x + r, rp.y, C.rainStreak);
+        if (rp.life < 2) putPx(rp.x, rp.y - 1, C.cream);
       }
     }
 
-    // 15. Sleeping Zzz's & Click Reaction Bubbles (always rendered clearly on top!)
+    // 15. Bottom foreground rim
+    for (let x = 0; x < W; x++) {
+      for (let y = fgRimY[x]; y < H; y++) {
+        putPx(x, y, ditherMix(C.pineDark, C.void, Math.min(1, (y - fgRimY[x]) / 6), x, y));
+      }
+    }
+
+    // 16. Sleeping Zzz's & reaction speech bubbles
     for (const a of ANIMALS) {
       if (!a.present || a.leaving) continue;
-      if (a.dozing && a.arrived) {
+      if (a.dozing && a.arrived && !rainMode) {
         const zCycle = (frameCount + a.zPhase) % 18;
         const zx = a.curX + (a.fireSide > 0 ? a.w - 6 : 2);
         const zy = a.curY + 3;
-        if (zCycle < 12) {
-          drawZ(zx + Math.floor(zCycle * 0.25), zy - zCycle, zCycle > 6);
-        }
-        if (zCycle > 6 && zCycle < 17) {
-          const z2 = zCycle - 7;
-          drawZ(zx + 3 + Math.floor(z2 * 0.2), zy - z2 - 2, false);
-        }
+        if (zCycle < 12) drawZ(zx + Math.floor(zCycle * 0.25), zy - zCycle, zCycle > 6);
+        if (zCycle > 6 && zCycle < 17) drawZ(zx + 3 + Math.floor((zCycle - 7) * 0.2), zy - (zCycle - 7) - 2, false);
       }
       if (a.reaction) {
-        const anchorX = a.curX + a.w / 2;
-        const anchorY = a.curY + a.hopOffset + (a.dozing ? 5 : 0);
-        if (a.reaction.icon === 'heart' && a.reaction.age > 11) {
-          drawTinyHeart(anchorX - 2, anchorY - 12 - (a.reaction.age - 11));
-        } else {
-          drawReactionBubble(anchorX, anchorY, a.reaction.icon, a.reaction.age);
-        }
+        drawReactionBubble(a.curX + a.w / 2, a.curY + a.hopOffset + (a.dozing ? 5 : 0), a.reaction.icon, a.reaction.age);
       }
     }
 
     ctx.putImageData(imgData, 0, 0);
   }
 
+  function drawGiantMushroom() {
+    // Thick cozy cream stem right behind the clearing
+    for (let y = 98; y <= 146; y++) {
+      const halfW = Math.round(9 + ((y - 98) / 48) * 4);
+      for (let dx = -halfW; dx <= halfW; dx++) {
+        const x = 100 + dx;
+        const border = Math.abs(dx) === halfW;
+        const shade = dx < -halfW + 3 || dx > halfW - 3;
+        putPx(x, y, border ? C.void : (shade ? C.creamShade : C.cream));
+      }
+    }
+    // Cute little dry wooden perch twig sticking out from left side of stem for the owl!
+    for (let x = 66; x <= 90; x++) {
+      putPx(x, 134, C.barkDark);
+      putPx(x, 135, C.barkMid);
+      if (x % 3 === 0) putPx(x, 134, C.barkLight);
+    }
+    // Giant arching red-and-cream-spotted cap!
+    for (let x = 26; x <= 174; x++) {
+      const top = mushCapTopY(x);
+      const bot = Math.round(104 + Math.sin(((x - 26) / 148) * Math.PI) * 3);
+      for (let y = top; y <= bot; y++) {
+        const edge = y === top || y === bot || x === 26 || x === 174;
+        if (edge) { putPx(x, y, C.void); continue; }
+        // Warm cream undersides/gills
+        if (y >= bot - 4) {
+          putPx(x, y, (x % 3 === 0) ? C.barkLight : C.creamShade);
+          continue;
+        }
+        // Dithered shading over rounded cap
+        const shadeT = Math.max(0, (y - top) / Math.max(1, bot - top));
+        let col = ditherRamp(1 - shadeT * 0.78, x, y, [C.mushDark, C.mushRed, C.mushBright]);
+        // Classic cream toadstool spots!
+        const spots = [[52,93,5],[76,83,6],[104,78,6],[132,85,5.5],[152,95,4.5],[90,93,4.5],[120,96,4]];
+        for (const [sx, sy, sr] of spots) {
+          if (Math.hypot(x - sx, (y - sy) * 1.3) < sr) {
+            col = C.cream;
+            break;
+          }
+        }
+        putPx(x, y, col);
+      }
+    }
+  }
+
+  function drawFoxTailOverBunny(x, y) {
+    const tail = [
+      '..........kkkkkk',
+      '........kkooooook',
+      '......kkoooooooowk',
+      '....kkoooooowwwwok',
+      '..kkooooowwwwwwwk.',
+      '.koooooowwwwwwkk..',
+      '.krrroooooookk....',
+      '..kkkkkkkkkk......',
+    ];
+    for (let r = 0; r < tail.length; r++) {
+      for (let c = 0; c < tail[r].length; c++) {
+        const col = SPRITE_PAL[tail[r][c]];
+        if (col) putPx(Math.round(x + c), Math.round(y + r), col);
+      }
+    }
+  }
+
+  function drawRoastMeter() {
+    const bx = FIRE_CX - 16, by = FIRE_CY - 46, bw = 32, bh = 5;
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        const border = x === 0 || x === bw - 1 || y === 0 || y === bh - 1;
+        putPx(bx + x, by + y, border ? C.void : C.navy);
+      }
+    }
+    // Sweet spot markers (34%..68% golden zone)
+    const g1 = bx + Math.round(1 + 0.34 * (bw - 2));
+    const g2 = bx + Math.round(1 + 0.68 * (bw - 2));
+    putPx(g1, by - 1, C.fireAmber); putPx(g2, by - 1, C.fireAmber);
+    const fill = Math.round((roastProgress / 100) * (bw - 2));
+    for (let x = 0; x < fill; x++) {
+      const pct = x / (bw - 2);
+      const col = pct < 0.34 ? C.cream : (pct < 0.68 ? C.fireAmber : (pct < 0.9 ? C.fireRed : C.charcoal));
+      putPx(bx + 1 + x, by + 1, col);
+      putPx(bx + 1 + x, by + 2, col);
+      putPx(bx + 1 + x, by + 3, col);
+    }
+  }
+
   function drawStones(frontPass) {
     for (const st of STONES) {
       if (st.front !== frontPass) continue;
-      const hw = Math.floor(st.w / 2);
-      const hh = Math.floor(st.h / 2);
+      const hw = Math.floor(st.w / 2), hh = Math.floor(st.h / 2);
       for (let dy = -hh; dy <= hh; dy++) {
         for (let dx = -hw; dx <= hw; dx++) {
-          const x = st.x + dx;
-          const y = st.y + dy;
-          const corner = Math.abs(dx) === hw && Math.abs(dy) === hh;
-          if (corner) continue;
-          const outline = Math.abs(dx) === hw || Math.abs(dy) === hh;
+          if (Math.abs(dx) === hw && Math.abs(dy) === hh) continue;
+          const x = st.x + dx, y = st.y + dy;
           const towardFire = (x < FIRE_CX && dx > 0) || (x > FIRE_CX && dx < 0) || (frontPass && dy < 0) || (!frontPass && dy > 0);
           let col = C.stoneMid;
-          if (outline && dy === hh) {
-            col = C.void;
-          } else if (towardFire && heat > 0.35) {
-            col = ditherMix(C.stoneLit, heat > 5 ? C.fireOrange : C.fireAmber, 0.35 + Math.min(0.45, heat * 0.05), x, y);
-          } else if (dy > 0) {
-            col = C.stoneDark;
-          } else if (dy === -hh) {
-            col = ditherMix(C.stoneMid, C.creamShade, 0.3, x, y);
-          }
+          if ((Math.abs(dx) === hw || Math.abs(dy) === hh) && dy === hh) col = C.void;
+          else if (towardFire && heat > 0.35) col = ditherMix(C.stoneLit, heat > 5 ? C.fireOrange : C.fireAmber, 0.35 + Math.min(0.45, heat * 0.05), x, y);
+          else if (dy > 0) col = C.stoneDark;
+          else if (dy === -hh) col = ditherMix(C.stoneMid, C.creamShade, 0.3, x, y);
           putPx(x, y, col);
         }
       }
@@ -2174,23 +3091,19 @@
   }
 
   function drawStackedLogs(hNorm) {
-    const logVis = Math.min(logs, 6);
-    const baseY = FIRE_CY;
-    // Always show 1 crossed kindling bed if logs >= 0
+    const configs = [
+      [FIRE_CX - 12, FIRE_CY + 2, FIRE_CX + 11, FIRE_CY - 2],
+      [FIRE_CX - 10, FIRE_CY - 3, FIRE_CX + 12, FIRE_CY + 2],
+      [FIRE_CX - 11, FIRE_CY - 1, FIRE_CX +  5, FIRE_CY - 8],
+      [FIRE_CX + 11, FIRE_CY - 1, FIRE_CX -  4, FIRE_CY - 9],
+      [FIRE_CX -  8, FIRE_CY - 4, FIRE_CX +  9, FIRE_CY - 10],
+      [FIRE_CX -  6, FIRE_CY - 10, FIRE_CX + 7, FIRE_CY - 3],
+    ];
     if (logs === 0) {
-      drawSingleLog(FIRE_CX - 9, baseY + 1, FIRE_CX + 8, baseY - 2, true, 0.25);
-      drawSingleLog(FIRE_CX - 7, baseY - 2, FIRE_CX + 9, baseY + 2, true, 0.2);
+      drawSingleLog(FIRE_CX - 9, FIRE_CY + 1, FIRE_CX + 8, FIRE_CY - 2, true, 0.25);
       return;
     }
-    const configs = [
-      [FIRE_CX - 12, baseY + 2, FIRE_CX + 11, baseY - 2],
-      [FIRE_CX - 10, baseY - 3, FIRE_CX + 12, baseY + 2],
-      [FIRE_CX - 11, baseY - 1, FIRE_CX +  5, baseY - 8],
-      [FIRE_CX + 11, baseY - 1, FIRE_CX -  4, baseY - 9],
-      [FIRE_CX -  8, baseY - 4, FIRE_CX +  9, baseY - 10],
-      [FIRE_CX -  6, baseY - 10, FIRE_CX + 7, baseY - 3],
-    ];
-    for (let i = 0; i < logVis; i++) {
+    for (let i = 0; i < Math.min(logs, 6); i++) {
       const [x1, y1, x2, y2] = configs[i];
       drawSingleLog(x1, y1, x2, y2, i < 2, Math.min(1, hNorm + 0.15));
     }
@@ -2200,201 +3113,114 @@
     const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const x = Math.round(x1 + (x2 - x1) * t);
-      const y = Math.round(y1 + (y2 - y1) * t);
+      const x = Math.round(x1 + (x2 - x1) * t), y = Math.round(y1 + (y2 - y1) * t);
       const centerDist = Math.abs(t - 0.5) * 2;
       putPx(x, y - 2, C.void);
-      const topCol = (charred && centerDist < 0.65 && glow > 0.2)
-        ? ditherMix(C.barkMid, C.fireOrange, glow * (1 - centerDist) * 0.7, x, y - 1)
-        : C.barkLight;
-      putPx(x, y - 1, topCol);
+      putPx(x, y - 1, (charred && centerDist < 0.65 && glow > 0.2) ? ditherMix(C.barkMid, C.fireOrange, glow * (1 - centerDist) * 0.7, x, y - 1) : C.barkLight);
       putPx(x, y, charred && centerDist < 0.75 ? ditherMix(C.barkDark, C.emberDeep, glow * 0.7, x, y) : C.barkMid);
       putPx(x, y + 1, C.barkDark);
     }
-    // Log cut end highlight
-    putPx(x2, y2 - 1, C.creamShade);
-    putPx(x2, y2, C.barkLight);
+    putPx(x2, y2 - 1, C.creamShade); putPx(x2, y2, C.barkLight);
   }
 
   function drawFallingLog(x, y, rot) {
-    const offsets = rot % 2 === 0
-      ? [[-6, 0], [-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0], [6, 0]]
-      : [[-5, -3], [-3, -2], [-1, -1], [1, 0], [3, 1], [5, 2]];
+    const offsets = rot % 2 === 0 ? [[-6,0],[-4,0],[-2,0],[0,0],[2,0],[4,0],[6,0]] : [[-5,-3],[-3,-2],[-1,-1],[1,0],[3,1],[5,2]];
     for (const [dx, dy] of offsets) {
-      putPx(x + dx, y + dy - 1, C.barkLight);
-      putPx(x + dx, y + dy, C.barkMid);
-      putPx(x + dx, y + dy + 1, C.barkDark);
-      putPx(x + dx + 1, y + dy - 1, C.barkLight);
-      putPx(x + dx + 1, y + dy, C.barkMid);
+      putPx(x + dx, y + dy - 1, C.barkLight); putPx(x + dx, y + dy, C.barkMid); putPx(x + dx, y + dy + 1, C.barkDark);
     }
   }
 
-  // Crisp 8fps flame tongues with Bayer-dithered cores & outer red licks
   function drawFlames(hNorm) {
     if (heat <= 0.12) {
-      // Just faint pulsing embers
-      for (let i = -4; i <= 4; i++) {
-        if (Math.random() < 0.55) {
-          putPx(FIRE_CX + i, FIRE_CY - 1, i % 2 === 0 ? C.fireRed : C.emberDeep);
-        }
-      }
+      for (let i = -4; i <= 4; i++) if (Math.random() < 0.55) putPx(FIRE_CX + i, FIRE_CY - 1, i % 2 === 0 ? C.fireRed : C.emberDeep);
       return;
     }
-
-    const fHeight = Math.round(9 + hNorm * 30 + (frameCount % 3 === 0 ? 2 : 0));
-    const fWidth  = Math.round(7 + hNorm * 9);
+    const damp = rainMode ? 0.68 : 1.0;
+    const fHeight = Math.round((9 + hNorm * 30 + (frameCount % 3 === 0 ? 2 : 0)) * damp);
+    const fWidth  = Math.round((7 + hNorm * 9) * (rainMode ? 0.85 : 1));
     const sway1 = Math.sin(frameCount * 1.4) * (1.5 + hNorm * 2.5);
     const sway2 = Math.cos(frameCount * 1.9 + 1.2) * (1.8 + hNorm * 2.2);
 
-    const minY = FIRE_CY - fHeight - 4;
-    const maxY = FIRE_CY;
-    const minX = FIRE_CX - fWidth - 4;
-    const maxX = FIRE_CX + fWidth + 4;
-
-    for (let y = minY; y <= maxY; y++) {
-      const pyFrac = (maxY - y) / fHeight; // 0 at base -> 1 at tip
+    for (let y = FIRE_CY - fHeight - 4; y <= FIRE_CY; y++) {
+      const pyFrac = (FIRE_CY - y) / fHeight;
       if (pyFrac < 0 || pyFrac > 1.2) continue;
-
-      // Multi-tongue flame silhouette!
-      const centerShift = pyFrac * pyFrac * sway1;
-      const halfW = fWidth * Math.pow(Math.max(0, 1 - pyFrac * 0.92), 0.72)
-        * (0.88 + 0.16 * Math.sin(pyFrac * 10 - frameCount * 2.1));
-
-      // Side licking flames at higher log counts
-      const leftPeak = hNorm > 0.25 ? (0.42 + hNorm * 0.35) : 0;
-      const rightPeak = hNorm > 0.18 ? (0.45 + hNorm * 0.38) : 0;
-
-      for (let x = minX; x <= maxX; x++) {
-        const mainD = Math.abs(x - (FIRE_CX + centerShift)) / Math.max(0.8, halfW);
-
-        // Left tongue
-        let tongueD = 9;
-        if (leftPeak > 0 && pyFrac < leftPeak) {
-          const lf = pyFrac / leftPeak;
-          const lx = FIRE_CX - fWidth * 0.56 - lf * 2 + sway2 * 0.5 * lf;
-          const lw = Math.max(0.7, (fWidth * 0.42) * (1 - lf * 0.85));
-          tongueD = Math.min(tongueD, Math.abs(x - lx) / lw + lf * 0.3);
+      const halfW = fWidth * Math.pow(Math.max(0, 1 - pyFrac * 0.92), 0.72) * (0.88 + 0.16 * Math.sin(pyFrac * 10 - frameCount * 2.1));
+      for (let x = FIRE_CX - fWidth - 4; x <= FIRE_CX + fWidth + 4; x++) {
+        let shape = Math.abs(x - (FIRE_CX + pyFrac * pyFrac * sway1)) / Math.max(0.8, halfW);
+        if (hNorm > 0.2 && pyFrac < 0.55) {
+          const lf = pyFrac / 0.55;
+          shape = Math.min(shape, Math.abs(x - (FIRE_CX - fWidth * 0.54 - lf * 2 + sway2 * 0.5 * lf)) / Math.max(0.7, fWidth * 0.4 * (1 - lf * 0.85)) + lf * 0.3);
+          shape = Math.min(shape, Math.abs(x - (FIRE_CX + fWidth * 0.54 + lf * 2 - sway1 * 0.5 * lf)) / Math.max(0.7, fWidth * 0.4 * (1 - lf * 0.85)) + lf * 0.3);
         }
-        // Right tongue
-        if (rightPeak > 0 && pyFrac < rightPeak) {
-          const rf = pyFrac / rightPeak;
-          const rx = FIRE_CX + fWidth * 0.54 + rf * 2 - sway1 * 0.5 * rf;
-          const rw = Math.max(0.7, (fWidth * 0.42) * (1 - rf * 0.85));
-          tongueD = Math.min(tongueD, Math.abs(x - rx) / rw + rf * 0.3);
-        }
-
-        const shape = Math.min(mainD, tongueD);
         if (shape > 1.0) continue;
-
-        // Heat intensity inside the flame
-        const core = (1 - shape) * (1 - pyFrac * 0.62);
-        const jitter = (bayer(x, y) - 0.5) * 0.18;
-        const val = core + jitter;
-
-        if (val > 0.62) {
-          putPx(x, y, C.cream);
-        } else if (val > 0.42) {
-          putPx(x, y, C.fireAmber);
-        } else if (val > 0.21) {
-          putPx(x, y, C.fireOrange);
-        } else {
-          // Occasional crisp red tip flicker
-          if (pyFrac < 0.92 || bayer(x, y) < 0.5) {
-            putPx(x, y, C.fireRed);
-          }
-        }
+        const val = (1 - shape) * (1 - pyFrac * 0.62) + (bayer(x, y) - 0.5) * 0.18;
+        if (val > 0.62) putPx(x, y, C.cream);
+        else if (val > 0.42) putPx(x, y, C.fireAmber);
+        else if (val > 0.21) putPx(x, y, C.fireOrange);
+        else if (pyFrac < 0.92 || bayer(x, y) < 0.5) putPx(x, y, C.fireRed);
       }
-    }
-
-    // Detached flickering tip pixel above roaring flames
-    if (hNorm > 0.3 && frameCount % 2 === 0) {
-      const tx = Math.round(FIRE_CX + sway1 * 1.15);
-      const ty = FIRE_CY - fHeight - 2;
-      putPx(tx, ty, C.fireOrange);
-      putPx(tx, ty + 1, C.fireAmber);
     }
   }
 
   function drawAnimal(a, hNorm) {
     const warm = Math.min(1, hNorm * 1.05 + 0.15);
-    const ox = Math.round(a.curX);
-    const oy = Math.round(a.curY + a.hopOffset);
-
-    // Grounded soft shadow
-    if (a.id !== 'owl') {
-      drawShadow(a.curX + a.w / 2, a.curY + a.h - 2, a.w * 0.38, 2.6);
-    }
+    const ox = Math.round(a.curX), oy = Math.round(a.curY + a.hopOffset);
+    if (a.id !== 'owl') drawShadow(a.curX + a.w / 2, a.curY + a.h - 2, a.w * 0.38, 2.6);
 
     let sprite;
-    if (a.id === 'bunny') {
-      if (a.dozing) sprite = BUNNY_DOZE;
-      else if (a.blinkFrames > 0) sprite = BUNNY_BLINK;
-      else if (a.altFrames > 0) sprite = BUNNY_EAR;
-      else sprite = BUNNY_IDLE;
-    } else if (a.id === 'fox') {
-      if (a.dozing) sprite = FOX_DOZE;
-      else if (a.blinkFrames > 0) sprite = FOX_BLINK;
-      else if (a.altFrames > 0) sprite = FOX_TAIL;
-      else sprite = FOX_IDLE;
-    } else if (a.id === 'bear') {
-      if (a.dozing) sprite = BEAR_DOZE;
-      else if (a.blinkFrames > 0) sprite = BEAR_BLINK;
-      else if (a.altFrames > 0) sprite = BEAR_BREATHE;
-      else sprite = BEAR_IDLE;
-    } else if (a.id === 'owl') {
-      if (!a.arrived) sprite = OWL_FLY;
-      else if (a.dozing) sprite = OWL_DOZE;
-      else if (a.blinkFrames > 0) sprite = OWL_BLINK;
-      else sprite = OWL_IDLE;
-    } else if (a.id === 'raccoon') {
-      if (a.dozing) sprite = RAC_DOZE;
-      else if (a.blinkFrames > 0) sprite = RAC_BLINK;
-      else if (a.altFrames > 0) sprite = RAC_TAIL;
-      else sprite = RAC_IDLE;
-    }
+    if (a.id === 'bunny') sprite = a.dozing ? BUNNY_DOZE : (a.blinkFrames > 0 ? BUNNY_BLINK : (a.altFrames > 0 ? BUNNY_EAR : BUNNY_IDLE));
+    else if (a.id === 'fox') sprite = a.dozing ? FOX_DOZE : (a.blinkFrames > 0 ? FOX_BLINK : (a.altFrames > 0 ? FOX_TAIL : FOX_IDLE));
+    else if (a.id === 'bear') sprite = a.dozing ? BEAR_DOZE : (a.blinkFrames > 0 ? BEAR_BLINK : (a.altFrames > 0 ? BEAR_BREATHE : BEAR_IDLE));
+    else if (a.id === 'owl') sprite = !a.arrived ? OWL_FLY : (a.dozing ? OWL_DOZE : (a.blinkFrames > 0 ? OWL_BLINK : OWL_IDLE));
+    else if (a.id === 'raccoon') sprite = devastatedTimer > 0 ? RAC_SAD : (a.dozing ? RAC_DOZE : (a.blinkFrames > 0 ? RAC_BLINK : (a.altFrames > 0 ? RAC_TAIL : RAC_IDLE)));
+    else if (a.id === 'frog') sprite = a.blinkFrames > 0 ? FROG_BLINK : (a.altFrames > 0 ? FROG_STRUM : FROG_IDLE);
 
     drawSprite(sprite, ox, oy, a.fireSide, warm);
 
-    // Raccoon holds a roasting stick with a toasted marshmallow toward the campfire!
+    // Late-night cozy sleepy blankets (draped naturally over each sleeping animal's back!)
+    if (!rainMode && isLateNightNow() && a.dozing && a.arrived) {
+      if (a.id === 'bear') drawBlanket(ox + 4, oy + 14, 18, 10, C.blanketRed, C.cream);
+      else if (a.id === 'fox') drawBlanket(ox + 3, oy + 13, 10, 6, C.blanketTeal, C.blanketGold);
+      else if (a.id === 'raccoon') drawBlanket(ox + 2, oy + 16, 11, 6, C.blanketTeal, C.cream);
+      else if (a.id === 'owl') drawBlanket(ox + 5, oy + 14, 14, 6, C.blanketRed, C.blanketGold);
+      else if (a.id === 'frog') drawBlanket(ox + 3, oy + 13, 13, 7, C.blanketGold, C.cream);
+    }
+
+    // Raccoon roasting stick + live marshmallow!
     if (a.id === 'raccoon') {
-      const bob = a.dozing ? 3 : (a.altFrames > 0 ? -1 : 0);
-      const sx1 = ox + 4;
-      const sy1 = oy + 15 + bob;
-      const sx2 = ox - 15;
-      const sy2 = oy + 5 + bob + (a.dozing ? 3 : 0);
-      const steps = Math.max(Math.abs(sx2 - sx1), Math.abs(sy2 - sy1));
+      const sx1 = ox + 4, sy1 = oy + 15 + (a.dozing ? 3 : 0);
+      const sx2 = marshWorldX, sy2 = marshWorldY;
+      const steps = Math.max(1, Math.abs(sx2 - sx1), Math.abs(sy2 - sy1));
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
-        const x = Math.round(sx1 + (sx2 - sx1) * t);
-        const y = Math.round(sy1 + (sy2 - sy1) * t);
-        putPx(x, y, C.barkDark);
-        if (i % 3 === 0) putPx(x, y - 1, C.barkMid);
+        putPx(Math.round(sx1 + (sx2 - sx1) * t), Math.round(sy1 + (sy2 - sy1) * t), i % 3 === 0 ? C.barkMid : C.barkDark);
       }
-      // Plump marshmallow on the tip of the stick!
-      const mx = sx2 - 1;
-      const my = sy2 - 1;
-      const marsh = [
-        '.kkk.',
-        'kwwwk',
-        'kwwak',
-        'kwook',
-        '.kkk.',
-      ];
-      for (let r = 0; r < marsh.length; r++) {
-        for (let c = 0; c < marsh[r].length; c++) {
-          let ch = marsh[r][c];
-          if (ch === '.') continue;
-          let col = SPRITE_PAL[ch];
-          // Extra toasty when fire is roaring!
-          if (ch === 'a' && hNorm > 0.7 && (frameCount % 6 < 3)) col = C.fireOrange;
-          putPx(mx + c - 2, my + r - 2, col);
+      // Marshmallow changes visually: cream -> golden amber -> crispy -> burnt charcoal!
+      const cFill = roastState === 'burnt' || roastProgress >= 95 ? C.charcoal
+        : (roastProgress >= 70 ? C.barkMid : (roastProgress >= 34 || roastState === 'golden' ? C.fireAmber : C.cream));
+      const cSide = roastState === 'burnt' || roastProgress >= 95 ? C.emberDeep
+        : (roastProgress >= 34 || roastState === 'golden' ? C.fireOrange : C.creamShade);
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          if (Math.abs(r) === 2 && Math.abs(c) === 2) continue;
+          const border = Math.abs(r) === 2 || Math.abs(c) === 2;
+          putPx(Math.round(sx2 + c), Math.round(sy2 + r), border ? C.void : (c === -1 || r === 1 ? cSide : cFill));
         }
+      }
+      if (roastProgress >= 34 && roastProgress < 68 && (frameCount % 4 < 2)) {
+        putPx(Math.round(sx2 - 3), Math.round(sy2 - 3), C.cream);
+      }
+      // Devastated tears dripping off raccoon's face!
+      if (devastatedTimer > 0) {
+        const td = frameCount % 4;
+        putPx(ox + 3, oy + 9 + td, C.tearBlue);
+        putPx(ox + 12, oy + 9 + ((td + 2) % 4), C.tearBlue);
       }
     }
   }
 
   // ---------------------------------------------------------------------------
-  // Main Loop (locked 8 fps pixel feel)
+  // Main Loop
   // ---------------------------------------------------------------------------
   function loop(ts) {
     if (ts - lastFrameTs >= FRAME_MS) {
@@ -2405,7 +3231,7 @@
     requestAnimationFrame(loop);
   }
 
-  // Initial draw
+  renderGiftShelf();
   refreshUI();
   stepSimulation(performance.now());
   renderScene();
