@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Campfire</title>
+<style>
+  :root {
+    --page-bg: #cfd5cb;
+    --card-shadow: 0 28px 60px rgba(15, 28, 36, 0.24), 0 8px 20px rgba(15, 28, 36, 0.14);
+    --cream: #f7ecc8;
+    --cream-soft: rgba(247, 236, 200, 0.78);
+    --cream-dim: rgba(247, 236, 200, 0.45);
+    --navy-ink: #0f1d2b;
+    --btn-surface: rgba(247, 236, 200, 0.16);
+    --btn-surface-hover: rgba(247, 236, 200, 0.25);
+    --ui-font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, "Nunito", "Comfortaa", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100svh;
+    background: var(--page-bg);
+    font-family: var(--ui-font);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .widget-card {
+    position: relative;
+    width: min(92vw, 90svh, 540px);
+    aspect-ratio: 1 / 1;
+    border-radius: clamp(28px, 8vw, 44px);
+    overflow: hidden;
+    background: #09111a;
+    box-shadow: var(--card-shadow);
+    touch-action: manipulation;
+  }
+
+  #scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  /* Subtle glossy top inner lip to give the card physical object feel */
+  .card-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.14), inset 0 -1px 0 rgba(9, 17, 26, 0.4);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* Modern rounded UI overlay */
+  .hud-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: clamp(20px, 5.2%, 30px) clamp(20px, 5.2%, 30px) 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .title-block {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 6vw, 33px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    white-space: nowrap;
+    text-shadow: 0 2px 10px rgba(9, 17, 26, 0.45);
+  }
+
+  .status {
+    margin: 0;
+    font-size: clamp(13px, 2.9vw, 15.5px);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--cream-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 8px rgba(9, 17, 26, 0.55);
+    transition: opacity 0.25s ease;
+  }
+
+  .controls-top {
+    display: flex;
+    align-items: center;
+    gap: clamp(7px, 1.6vw, 10px);
+    pointer-events: auto;
+    flex: 0 0 auto;
+  }
+
+  button {
+    font-family: var(--ui-font);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  button:focus-visible {
+    box-shadow: 0 0 0 3px rgba(245, 178, 72, 0.75);
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  .btn-undo {
+    width: clamp(38px, 8.2vw, 44px);
+    height: clamp(38px, 8.2vw, 44px);
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: var(--btn-surface);
+    color: var(--cream);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.2), 0 4px 12px rgba(9, 17, 26, 0.26);
+  }
+
+  .btn-undo:hover:not(:disabled) {
+    background: var(--btn-surface-hover);
+  }
+
+  .btn-undo:disabled {
+    opacity: 0.36;
+    cursor: default;
+  }
+
+  .btn-add {
+    height: clamp(38px, 8.2vw, 44px);
+    flex: 0 0 auto;
+    padding: 0 clamp(14px, 3vw, 20px);
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--navy-ink);
+    font-size: clamp(13px, 2.8vw, 15px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    gap: 6px;
+    box-shadow: 0 6px 18px rgba(9, 17, 26, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+  }
+
+  .btn-add:hover {
+    background: #fff4d6;
+    transform: translateY(-1px);
+  }
+
+  .btn-add:active {
+    transform: scale(0.94);
+  }
+
+  .hud-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 clamp(18px, 4.8%, 26px) clamp(16px, 4.2%, 22px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .log-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(6px, 1.6vw, 8px);
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(9, 17, 26, 0.42);
+    color: var(--cream-soft);
+    font-size: clamp(11.5px, 2.4vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(247, 236, 200, 0.22);
+    transition: background-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .dot.lit {
+    background: #e8762a;
+    transform: scale(1.1);
+  }
+
+  .dot.here {
+    background: #f5b248;
+  }
+
+  .btn-mute {
+    pointer-events: auto;
+    width: clamp(34px, 7vw, 38px);
+    height: clamp(34px, 7vw, 38px);
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: rgba(9, 17, 26, 0.42);
+    color: var(--cream-soft);
+    box-shadow: inset 0 1px 0 rgba(247, 236, 200, 0.12);
+  }
+
+  .btn-mute:hover {
+    background: rgba(247, 236, 200, 0.2);
+    color: var(--cream);
+  }
+
+  .btn-mute.muted {
+    color: var(--cream-dim);
+  }
+
+  .btn-undo svg,
+  .btn-mute svg {
+    width: 52%;
+    height: 52%;
+    display: block;
+  }
+
+  .btn-add .plus {
+    font-size: 1.15em;
+    line-height: 1;
+    margin-top: -1px;
+  }
+
+  @media (max-width: 380px) {
+    .hud-top {
+      padding: 18px 18px 0;
+    }
+    .btn-add {
+      padding: 0 12px;
+      font-size: 13px;
+    }
+    .log-meter {
+      padding: 6px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="widget-card" aria-label="Interactive Campfire Widget">
+    <canvas id="scene" width="200" height="200" aria-label="Pixel art night campfire scene"></canvas>
+
+    <div class="hud-top">
+      <div class="title-block">
+        <h1 class="title">Campfire</h1>
+        <p class="status" id="statusText">Just a spark</p>
+      </div>
+      <div class="controls-top">
+        <button class="btn-undo" id="undoBtn" type="button" aria-label="Remove last log" title="Undo (Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+          </svg>
+        </button>
+        <button class="btn-add" id="addBtn" type="button" title="Add a log (Space)">
+          <span class="plus" aria-hidden="true">+</span>
+          <span>Add log</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="log-meter" id="logMeter" aria-live="polite">
+        <span class="dots" id="animalDots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </span>
+        <span id="logCount">1 log</span>
+      </div>
+      <button class="btn-mute" id="muteBtn" type="button" aria-label="Mute campfire sound" title="Toggle sound (M)">
+        <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="card-rim"></div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const W = 200;
+  const H = 200;
+  const FPS = 8;
+  const FRAME_MS = 1000 / FPS;
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  ctx.imageSmoothingEnabled = false;
+  const imgData = ctx.createImageData(W, H);
+  const px = imgData.data;
+
+  // UI elements
+  const statusText = document.getElementById('statusText');
+  const logCountEl = document.getElementById('logCount');
+  const animalDots = Array.from(document.querySelectorAll('#animalDots .dot'));
+  const addBtn = document.getElementById('addBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const soundIconOn = document.getElementById('soundIconOn');
+  const soundIconOff = document.getElementById('soundIconOff');
+
+  // ---------------------------------------------------------------------------
+  // 8x8 Ordered Bayer Matrix (normalized 0..63 / 64)
+  // ---------------------------------------------------------------------------
+  const BAYER8 = [
+     0, 32,  8, 40,  2, 34, 10, 42,
+    48, 16, 56, 24, 50, 18, 58, 26,
+    12, 44,  4, 36, 14, 46,  6, 38,
+    60, 28, 52, 20, 62, 30, 54, 22,
+     3, 35, 11, 43,  1, 33,  9, 41,
+    51, 19, 59, 27, 49, 17, 57, 25,
+    15, 47,  7, 39, 13, 45,  5, 37,
+    63, 31, 55, 23, 61, 29, 53, 21
+  ];
+
+  function bayer(x, y) {
+    return (BAYER8[((y & 7) << 3) | (x & 7)] + 0.5) / 64;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Curated Limited Palette (navy, teal, muted forest green, cream, orange, red)
+  // ---------------------------------------------------------------------------
+  const C = {
+    void:       [ 10,  18,  27], // 0  deepest ink / night outline
+    navy:       [ 16,  31,  45], // 1  upper night sky
+    deepTeal:   [ 23,  48,  60], // 2  mid sky, deep haze
+    teal:       [ 37,  73,  83], // 3  horizon sky, distant hill
+    mistTeal:   [ 61, 101, 105], // 4  moonlit haze, far peaks
+    sage:       [105, 137, 121], // 5  pale moonlit crest
+
+    pineDark:   [ 14,  34,  32], // 6  foreground pine shadow
+    pineMid:    [ 25,  56,  47], // 7  pine body
+    forestDark: [ 22,  46,  38], // 8  unlit ground
+    forestMid:  [ 39,  71,  50], // 9  softly lit ground
+    forestLit:  [ 68,  98,  55], // 10 fire-lit mossy grass
+    forestGlow: [110, 120,  58], // 11 inner warm grass
+
+    emberDeep:  [114,  30,  26], // 12 dark glowing coal / deep red ground bounce
+    fireRed:    [189,  56,  35], // 13 outer flame / warm red / heart
+    fireOrange: [233, 118,  41], // 14 mid flame / fox orange / strong glow
+    fireAmber:  [245, 179,  72], // 15 bright inner flame / toasted glow / owl eye
+    cream:      [247, 236, 200], // 16 moon / stars / flame core / bunny / UI
+    creamShade: [204, 194, 162], // 17 shaded cream / stone highlight
+
+    barkDark:   [ 42,  29,  27], // 18 dark wood / raccoon mask / bear shadow
+    barkMid:    [ 84,  54,  40], // 19 logs / bear fur / owl brown / branch
+    barkLight:  [136,  90,  58], // 20 lit wood / bear muzzle / owl feathers
+    stoneDark:  [ 34,  46,  52], // 21 stone shadow
+    stoneMid:   [ 66,  86,  90], // 22 stone base
+    stoneLit:   [146, 116,  82], // 23 fire-lit stone edge
+    racDark:    [ 52,  62,  68], // 24 raccoon charcoal
+    racMid:     [110, 120, 118], // 25 raccoon body grey
+    racLight:   [176, 178, 162], // 26 raccoon light stripes/muzzle
+  };
+
+  const SKY_RAMP      = [C.void, C.navy, C.deepTeal, C.teal, C.mistTeal, C.sage];
+  const HILL_FAR_RAMP = [C.navy, C.deepTeal, C.teal, C.mistTeal, C.sage];
+  const HILL_MID_RAMP = [C.void, C.pineDark, C.deepTeal, C.teal];
+  const GROUND_RAMP   = [C.void, C.forestDark, C.forestMid, C.forestLit, C.forestGlow, C.fireOrange];
+  const GLOW_GROUND   = [C.forestDark, C.forestMid, C.forestLit, C.forestGlow, C.emberDeep, C.fireRed, C.fireOrange];
+
+  function putPx(x, y, col) {
+    if (x < 0 || x >= W || y < 0 || y >= H) return;
+    const i = (y * W + x) << 2;
+    px[i] = col[0];
+    px[i + 1] = col[1];
+    px[i + 2] = col[2];
+    px[i + 3] = 255;
+  }
+
+  function ditherRamp(t, x, y, ramp) {
+    const maxIdx = ramp.length - 1;
+    const clamped = Math.max(0, Math.min(1, t)) * maxIdx;
+    const lo = Math.floor(clamped);
+    const hi = Math.min(maxIdx, lo + 1);
+    const frac = clamped - lo;
+    return frac > bayer(x, y) ? ramp[hi] : ramp[lo];
+  }
+
+  function ditherMix(a, b, t, x, y) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    return t > bayer(x, y) ? b : a;
+  }
+
+  function hash2(x, y) {
+    let n = (x * 374761393 + y * 668265263) ^ 0x5bd1e995;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scene Geometry (Precomputed Masks)
+  // ---------------------------------------------------------------------------
+  const FIRE_CX = 100;
+  const FIRE_CY = 148;
+  const MOON_X = 50;
+  const MOON_Y = 63;
+  const MOON_R = 12;
+
+  // Heightmaps for layered hills (distant peaks inspired by cozy mountain ridges)
+  const hillFarY = new Int16Array(W);
+  const hillMidY = new Int16Array(W);
+  const groundTopY = new Int16Array(W);
+
+  for (let x = 0; x < W; x++) {
+    // Distant mountain peaks
+    const p1 = Math.max(0, 31 - Math.abs(x - 36) * 0.72);
+    const p2 = Math.max(0, 36 - Math.abs(x - 94) * 0.68);
+    const p3 = Math.max(0, 29 - Math.abs(x - 148) * 0.74);
+    const p4 = Math.max(0, 24 - Math.abs(x - 186) * 0.8);
+    const rugged = Math.sin(x * 0.19) * 1.4 + Math.cos(x * 0.43) * 0.9;
+    hillFarY[x] = Math.round(126 - Math.max(p1, p2, p3, p4) + rugged);
+
+    // Closer rolling woodland ridge
+    const m1 = Math.sin(x * 0.036 + 0.4) * 7;
+    const m2 = Math.cos(x * 0.088 - 0.5) * 3.5;
+    hillMidY[x] = Math.round(117 + m1 + m2);
+
+    // Ground clearing starts gently curving down at sides
+    const clearing = Math.pow((x - 100) / 100, 2) * 5;
+    groundTopY[x] = Math.round(121 + Math.sin(x * 0.04) * 2.2 + clearing);
+  }
+
+  // Stars in upper sky (avoiding moon & right branch)
+  const STARS = [];
+  for (let i = 0; i < 62; i++) {
+    const sx = Math.floor(hash2(i, 7) * 194) + 3;
+    const sy = Math.floor(hash2(i, 19) * 92) + 4;
+    const distMoon = Math.hypot(sx - MOON_X, sy - MOON_Y);
+    if (distMoon < 18) continue;
+    // Skip places deeply behind main left/right pine tips later by testing tree mask
+    STARS.push({
+      x: sx,
+      y: sy,
+      phase: hash2(i, 31) * 16,
+      big: hash2(i, 47) > 0.78,
+      rate: 0.35 + hash2(i, 59) * 0.75
+    });
+  }
+
+  // Pine tree definitions (flanking left & right framing the clearing)
+  const PINES_BG = [
+    { x:  44, base: 124, h: 30, w: 12, seed: 11 },
+    { x:  58, base: 123, h: 20, w:  8, seed: 23 },
+    { x: 138, base: 123, h: 24, w:  9, seed: 37 },
+    { x: 154, base: 124, h: 34, w: 13, seed: 41 },
+    { x: 170, base: 124, h: 22, w:  9, seed: 53 },
+  ];
+
+  const PINES_FG = [
+    { x:   6, base: 138, h: 72, w: 23, seed: 101 },
+    { x:  22, base: 133, h: 52, w: 17, seed: 107 },
+    { x:  34, base: 128, h: 34, w: 12, seed: 113 },
+    { x: 189, base: 140, h: 82, w: 26, seed: 127 },
+    { x: 174, base: 134, h: 54, w: 18, seed: 131 },
+  ];
+
+  // Pixel-mask buffer for pine trees (0 = none, 1 = bg, 2 = fg foliage, 3 = fg trunk)
+  const pineMask = new Uint8Array(W * H);
+  function stampPine(tree, isFg) {
+    const topY = tree.base - tree.h;
+    // Trunk
+    const trunkW = isFg ? 3 : 2;
+    for (let y = tree.base - Math.round(tree.h * 0.28); y <= tree.base + 2; y++) {
+      for (let dx = -Math.floor(trunkW / 2); dx <= Math.floor((trunkW - 1) / 2); dx++) {
+        const tx = tree.x + dx;
+        if (tx >= 0 && tx < W && y >= 0 && y < H) {
+          pineMask[y * W + tx] = isFg ? 3 : 1;
+        }
+      }
+    }
+    // Layered triangular boughs
+    const tiers = isFg ? 5 : 4;
+    for (let t = 0; t < tiers; t++) {
+      const f0 = t / tiers;
+      const tierTop = Math.round(topY + f0 * tree.h * 0.72);
+      const tierBot = Math.round(topY + (f0 + 0.36) * tree.h * 0.88);
+      const tierW = Math.round(tree.w * (0.42 + f0 * 0.68));
+      const hSpan = Math.max(1, tierBot - tierTop);
+      for (let y = tierTop; y <= tierBot; y++) {
+        const frac = (y - tierTop) / hSpan;
+        let halfW = Math.round(frac * tierW);
+        // Slightly jagged needle silhouette
+        const jag = (hash2(y, tree.seed + t * 13) - 0.35) * 2.6;
+        halfW = Math.max(0, Math.round(halfW + jag * frac));
+        for (let dx = -halfW; dx <= halfW; dx++) {
+          const tx = tree.x + dx;
+          if (tx >= 0 && tx < W && y >= 0 && y < H) {
+            if (isFg || pineMask[y * W + tx] === 0) {
+              pineMask[y * W + tx] = isFg ? 2 : 1;
+            }
+          }
+        }
+      }
+    }
+  }
+  PINES_BG.forEach(t => stampPine(t, false));
+  PINES_FG.forEach(t => stampPine(t, true));
+
+  // Sturdy owl branch extending from right pine into upper-right sky
+  const branchMask = new Uint8Array(W * H); // 1 = dark bark, 2 = top bark, 3 = pine twig
+  const OWL_PERCH_X = 160;
+  const OWL_PERCH_Y = 80;
+  for (let x = 144; x < W; x++) {
+    const t = (x - 144) / (W - 144);
+    const cy = Math.round(79.5 + t * 5.2 + Math.sin(t * 4.2) * 0.8);
+    const thick = t < 0.25 ? 2 : (t < 0.65 ? 3 : 4);
+    for (let dy = 0; dy < thick; dy++) {
+      const y = cy + dy;
+      if (y >= 0 && y < H) {
+        branchMask[y * W + x] = dy === 0 ? 2 : 1;
+      }
+    }
+    // Small upward twig fork near the left tip
+    if (x >= 145 && x <= 149) {
+      const ty = cy - (149 - x);
+      if (ty >= 0 && ty < H) branchMask[ty * W + x] = 1;
+    }
+    // Hanging pine needle tufts along the outer half
+    if (x >= 173 && x % 3 === 0) {
+      const len = 3 + ((x * 7) % 4);
+      for (let d = 1; d <= len; d++) {
+        const y = cy + thick - 1 + d;
+        if (y >= 0 && y < H && x + (d >> 1) < W) {
+          branchMask[y * W + (x + (d >> 1) - 1)] = 3;
+        }
+      }
+    }
+  }
+
+  // Stone ring around the campfire (ellipse centered at FIRE_CX, FIRE_CY)
+  const STONES = [];
+  const stoneCount = 12;
+  for (let i = 0; i < stoneCount; i++) {
+    const ang = (i / stoneCount) * Math.PI * 2 + 0.14;
+    const rx = 18.5;
+    const ry = 6.2;
+    const sx = Math.round(FIRE_CX + Math.cos(ang) * rx);
+    const sy = Math.round(FIRE_CY + 1 + Math.sin(ang) * ry);
+    STONES.push({
+      x: sx,
+      y: sy,
+      w: i % 3 === 0 ? 7 : 6,
+      h: i % 2 === 0 ? 5 : 4,
+      front: Math.sin(ang) > 0,
+      seed: i * 17 + 3
+    });
+  }
+  STONES.sort((a, b) => a.y - b.y);
+
+  // Small grass tufts scattered around the clearing
+  const TUFTS = [];
+  for (let i = 0; i < 42; i++) {
+    const tx = Math.floor(hash2(i, 91) * 184) + 8;
+    const ty = Math.floor(hash2(i, 103) * 58) + 126;
+    if (Math.hypot((tx - FIRE_CX) / 28, (ty - FIRE_CY) / 14) < 1) continue;
+    TUFTS.push({ x: tx, y: ty, tall: hash2(i, 117) > 0.55 });
+  }
+
+  // Subtle dark foreground grass/shrub silhouettes framing bottom edge (Glen Orrin feel)
+  const fgRimY = new Int16Array(W);
+  for (let x = 0; x < W; x++) {
+    const edge = Math.pow(Math.abs(x - 100) / 100, 2.2) * 16;
+    const tufts = Math.sin(x * 0.25) * 1.4 + Math.cos(x * 0.62) * 1.0;
+    fgRimY[x] = Math.round(199 - edge - tufts - (hash2(x, 211) > 0.72 ? 3 : 0));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hand-Crafted Pixel Sprites (all >= 20x20 pixels!)
+  // ---------------------------------------------------------------------------
+  const SPRITE_PAL = {
+    '.': null,
+    'k': C.void,
+    'w': C.cream,
+    'c': C.creamShade,
+    'n': C.barkDark,
+    'b': C.barkMid,
+    'l': C.barkLight,
+    'o': C.fireOrange,
+    'a': C.fireAmber,
+    'r': C.fireRed,
+    'e': C.emberDeep,
+    'g': C.racMid,
+    's': C.racLight,
+    'd': C.racDark,
+    't': C.teal,
+    'm': C.stoneMid,
+  };
+
+  // Helper to mirror a sprite horizontally
+  function mirrorSprite(rows) {
+    return rows.map(row => row.split('').reverse().join(''));
+  }
+
+  // --- 1. BUNNY (24x24, faces RIGHT) ---
+  const BUNNY_IDLE = [
+    '.....kk...kk............',
+    '....kwwk.kwwk...........',
+    '....kwrk.kwrk...........',
+    '....kwrk.kwrk...........',
+    '....kwwk.kwwk...........',
+    '....kwwk.kwwk...........',
+    '.....kwkkkwwk...........',
+    '.....kwwwwwwk...........',
+    '....kwwwwwwwwk..........',
+    '....kwwwwwkwwk..........',
+    '....kwwwwwwwwwk.........',
+    '....kwwwwwwwwrk.........',
+    '.....kcwwwwwwwk.........',
+    '....kccwwwwwwk..........',
+    '...kkcwwwwwwwk..........',
+    '..kwwkcwwwwwwwk.........',
+    '.kwwwkcwwwwwwwwk........',
+    '.kwwwkcwwwwwwwwk........',
+    '..kwkkcwwwwwwwwk........',
+    '...k.kccwwwwwwwk........',
+    '.....kccwwwwwwwk........',
+    '......kccwwwkwwk........',
+    '......kkkkkkkwwk........',
+    '............kkkk........',
+  ];
+  const BUNNY_BLINK = BUNNY_IDLE.map((r, y) =>
+    y === 9 ? '....kwwwwwkkwk..........' : r
+  );
+  const BUNNY_EAR = BUNNY_IDLE.map((r, y) => {
+    if (y === 0) return '....kk....kk............';
+    if (y === 1) return '...kwwk..kwwk...........';
+    if (y === 2) return '...kwrk..kwrk...........';
+    if (y === 3) return '....kwrk.kwrk...........';
+    return r;
+  });
+  const BUNNY_DOZE = [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '...kkkkk..kkkk..........',
+    '..kwwwwk.kwwwwk.........',
+    '..kwrrwkkkwwwwk.........',
+    '...kwwwwwwwwwwwk........',
+    '....kwwwwwwwwwwwk.......',
+    '...kccwwwwwwkwwrk.......',
+    '..kccwwwwwwwwwwwk.......',
+    '.kwwkcwwwwwwwwwwk.......',
+    'kwwwkcwwwwwwwwwwk.......',
+    '.kwwkccwwwwwwwwwk.......',
+    '..kk.kccwwwwwwwwk.......',
+    '......kccwwwwwwk........',
+    '.......kkkkkkkkk........',
+    '........................',
+    '........................',
+  ];
+
+  // --- 2. FOX (28x26, faces LEFT, bushy tail flicking right) ---
+  const FOX_IDLE = [
+    '....kk...kk.................',
+    '...kddk.kddk................',
+    '...kdwk.kdwk................',
+    '..koowk.koowk...............',
+    '..kooookooook...............',
+    '..kooooooooook..............',
+    '.koookooookook..............',
+    'kkooooowwwwoook.............',
+    '.kwwwoowwwwwok..............',
+    '..kwwwwwwwwok...............',
+    '...kkowwwwook...............',
+    '....kooowwwok...............',
+    '....koowwwwok......kkkk.....',
+    '....koowwwwok.....kwwwwk....',
+    '....koowwwwook...kwwwwwwk...',
+    '....kkoowwwwok...kwooowwk...',
+    '.....koowwwook..koooooowk...',
+    '.....kroowwwok..koooooook...',
+    '.....kroowwwookkooooooook...',
+    '.....krrorooookkoooooook....',
+    '.....krrkoowookoooooook.....',
+    '.....kddkkoowwoooooook......',
+    '.....kddk.kddkkoooook.......',
+    '.....kddk.kddk.kkkkk........',
+    '.....kkkk.kkkk..............',
+    '............................',
+  ];
+  const FOX_BLINK = FOX_IDLE.map((r, y) =>
+    y === 6 ? '.koolkoollkook..............'.replace(/l/g, 'k') : r
+  );
+  // Subtle bushy tail flick frame (shifts tip slightly right/up)
+  const FOX_TAIL = FOX_IDLE.map((r, y) => {
+    if (y === 11) return '....kooowwwok.......kkkk....';
+    if (y === 12) return '....koowwwwok......kwwwwk...';
+    if (y === 13) return '....koowwwwok.....kwwwwwwk..';
+    if (y === 14) return '....koowwwwook...kwooowwwk..';
+    if (y === 15) return '....kkoowwwwok...koooooowk..';
+    if (y === 16) return '.....koowwwook..kooooooook..';
+    if (y === 17) return '.....kroowwwok..kooooooook..';
+    if (y === 18) return '.....kroowwwookkooooooook...';
+    return r;
+  });
+  const FOX_DOZE = [
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '......kk...kk...............',
+    '.....kddk.kddk..............',
+    '....koowkkoowk..............',
+    '...kooooooooook..kkkkkk.....',
+    '..koooowwwwooookkwwwwwwk....',
+    '.kkooookwwkoooookoowwwwk....',
+    '..kwwwoowwwwwookooooooook...',
+    '..kwwwwwwwwwoookooooooook...',
+    '...krrkoowwwwookooooooook...',
+    '...krrroooowwookoooooook....',
+    '....krroooooooookoooook.....',
+    '.....kddkoooooookoookk......',
+    '.....kkkk.kkkkkkkkkk........',
+    '............................',
+    '............................',
+    '............................',
+  ];
+
+  // --- 3. SLEEPY BEAR (34x30, faces RIGHT) ---
+  const BEAR_IDLE = [
+    '............kkkk.....kkkk.........',
+    '...........kbbblkkkkkbbblk........',
+    '...........kbbbbbbbbbbbbbk........',
+    '..........kbbnbbbbbbbbbbblk.......',
+    '.........kbbbbbbbbbbbbbbbbk.......',
+    '........kbbbbbbbbbbbbbbbbbblk.....',
+    '........kbbbbbbbbbbbbbbkbbblk.....',
+    '........kbbbbbbbbbbbbbbbllllk.....',
+    '........kbbbbbbbbbbbbbbllllkk.....',
+    '.......kbbbbbbbbbbbbbbblllkkk.....',
+    '......kbbbbbbbbbbbbbbbbllllkk.....',
+    '.....kbbbbbbbbbbbbbbbbbbllllk.....',
+    '....kbnbbbbbbbbbbbbbbbbbbbkk......',
+    '...kbnbbbbbbbbbbbbbbbbbbblk.......',
+    '..kbnbbbbbbbbbbbbbbbbbbbblk.......',
+    '..kbnbbbbbbbbbbnbbbbbbbbllk.......',
+    '.kbbnbbbbbbbbbbnbbbbbbblllk.......',
+    '.kbnbbbbbbbbbbbnbbbbbbllllk.......',
+    '.kbnbbbbbbbbbbbnbbbbbbllllk.......',
+    '.kbnbbbbbbbbbbbnbbbbblllllk.......',
+    '.kbnbbbbbbbbbbbnbbbbblllllk.......',
+    '..kbnbbbbbbbbbbnbbbblllllkk.......',
+    '..kbnbbbbbbbbbbnbbbbllllkk........',
+    '...kbnbbbbbbnbbnbbbllllk..........',
+    '...kbbnnnnnnbbbnbbllllkk..........',
+    '....kbbnnnnnbbbbbkbblllk..........',
+    '....kbnbbbbbbbbbbkbbllkk..........',
+    '....kbnbbbbbbbbbkkbbbllk..........',
+    '.....kkkkkkkkkk..kkkkkkk..........',
+    '..................................',
+  ];
+  const BEAR_BREATHE = BEAR_IDLE.map((r, y) => {
+    if (y === 0) return '..................................';
+    return BEAR_IDLE[y - 1];
+  });
+  const BEAR_BLINK = BEAR_IDLE.map((r, y) =>
+    y === 6 ? '........kbbbbbbbbbbbbbkkbblk......' : r
+  );
+  const BEAR_DOZE = [
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '.............kkkk...kkkk..........',
+    '............kbbblkkkbbblk.........',
+    '...........kbbbbbbbbbbbbbk........',
+    '..........kbbnbbbbbbbbbbbblk......',
+    '.........kbbbbbbbbbbbbbbbbllk.....',
+    '........kbnbbbbbbbbbbkbbblwlk.....',
+    '.......kbnbbbbbbbbbbbkkblllkk.....',
+    '......kbnbbbbbbbbbbbbbbllwwkk.....',
+    '.....kbnbbbbbbbbbbbbbbbbllllk.....',
+    '....kbnbbbbbbbbbbbbbbbbbbbkk......',
+    '...kbnbbbbbbbbbbbbbbbbbbbblk......',
+    '..kbnbbbbbbbbbbnbbbbbbbblllk......',
+    '..kbnbbbbbbbbbbnbbbbbbbllllk......',
+    '..kbnbbbbbbbbbbnbbbbbblllllk......',
+    '...kbnbbbbbbbbbnbbbbbllllllk......',
+    '...kbnbbbbbbnbbnbbbbllllllk.......',
+    '....kbnbbnnnnbbnbbbllllllkk.......',
+    '....kbbnnnnnbbbbkbblllllkk........',
+    '.....kbbnnnnbbbbkbbllllkk.........',
+    '.....kbnbbbbbbbbkbbbllkk..........',
+    '......kkkkkkkkkkkkkkkkk...........',
+    '..................................',
+    '..................................',
+  ];
+  // Fix sleepy bear doze snout (warm tan + dark button nose, no white tooth!)
+  BEAR_DOZE[12] = '........kbnbbbbbbbbbbkbbllllk.....';
+  BEAR_DOZE[13] = '.......kbnbbbbbbbbbbbkkblllkk.....';
+  BEAR_DOZE[14] = '......kbnbbbbbbbbbbbbbbllllkk.....';
+
+  // --- 4. OWL (24x26, perched on branch facing viewer/fire) ---
+  const OWL_IDLE = [
+    '....kk............kk....',
+    '...kbbk..........kbbk...',
+    '...kblbk..kkkk..kblbk...',
+    '...kbbllkkbbbbkkllbbk...',
+    '....kbbllwwwwwwllbbk....',
+    '....kblwkkwwwwkkwlbk....',
+    '...kblwkaakwwkaakwlbk...',
+    '...kblwkakwkkwkakwlbk...',
+    '...kblwkaakwwkaakwlbk...',
+    '...kblwwkkwaakwkkwlbk...',
+    '...kblwwwwwkkwwwwwlbk...',
+    '...kbbwwwwwwwwwwwwbbk...',
+    '..kbnbkbbllwwllbbkbnbk..',
+    '..kbnbkblwwbbwwlbkbnbk..',
+    '..kbnbkbwbbllbbwbkbnbk..',
+    '..kbnbkblwwbbwwlbkbnbk..',
+    '..kbnbkbwbbllbbwbkbnbk..',
+    '...kbnkbllwwwwllbknbk...',
+    '...kbbkbbllwwllbbkbbk...',
+    '....kbkkbblwwlbbkkbk....',
+    '....kkkkbbllllbbkkkk....',
+    '.......kbbllllbbk.......',
+    '........kllkkllk........',
+    '.......kakk..kkak.......',
+    '.......kakk..kkak.......',
+    '.......kkkk..kkkk.......',
+  ];
+  const OWL_BLINK = OWL_IDLE.map((r, y) => {
+    if (y === 5) return '....kblwwwwwwwwwwlbk....';
+    if (y === 6) return '...kblwwwwwwwwwwwwlbk...';
+    if (y === 7) return '...kblwwkkkwwkkkwwlbk...';
+    if (y === 8) return '...kblwwwwkaakwwwwlbk...';
+    if (y === 9) return '...kblwwwwwkkwwwwwlbk...';
+    return r;
+  });
+  const OWL_DOZE = OWL_BLINK.slice();
+  // Flying swoop frame for owl arriving onto branch!
+  const OWL_FLY = [
+    'kk..................kk..',
+    'kbbk...kk....kk...kbbk..',
+    'kblbkkkbblkkklbbkklblbk.',
+    'kbbblbblwwllwwlbblbbbk..',
+    '.kbbblwwkwwwwkwwlbbbk...',
+    '..kbbblwkaakkaawlbkk....',
+    '...kbbllwwkaakwllbk.....',
+    '....kkbllwwwwllbbkk.....',
+    '......kblwwbbwlbk.......',
+    '......kbwbbllbbwk.......',
+    '......kblwwbbwlbk.......',
+    '.......kbbllllbbk.......',
+    '........kakk.kkak.......',
+    '........kkkk.kkkk.......',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+  ];
+
+  // --- 5. RACCOON with MARSHMALLOW on a stick (28x26 body, stick drawn dynamically!) ---
+  const RAC_IDLE = [
+    '....kk...kk.................',
+    '...kskk.kksk................',
+    '...kdgk.kgdk................',
+    '..kgsgk.kgsgk...............',
+    '..kgssggssggk...............',
+    '.kggssggggssgk..............',
+    '.kdddddkkdddddk.............',
+    'kdddwdkkdkdwdddk............',
+    'kdddsswwwwssdddk............',
+    '.kgsswwkkwwssgk.............',
+    '..ksswwwwwwssk..............',
+    '...kkggggggkk...kkk.........',
+    '...kggggggggk..kdddk........',
+    '..kgggggggggk..ksssk........',
+    '..kggssgggggk.kddddk........',
+    '.kggssssggggk.kssssk........',
+    '.kggssssggggk.kddddk........',
+    '.kdgssssggggk.ksssk.........',
+    '.kdgssssggggkkddddk.........',
+    '..kgssssggggkssssk..........',
+    '..kggssggggkddddk...........',
+    '..kddkggssgddddk............',
+    '..kddk.kddksssk.............',
+    '..kkkk.kkkkkkk..............',
+    '............................',
+    '............................',
+  ];
+  const RAC_BLINK = RAC_IDLE.map((r, y) =>
+    y === 7 ? 'kdddddgkkdgddddk............' : r
+  );
+  const RAC_TAIL = RAC_IDLE.map((r, y) => {
+    if (y === 10) return '..ksswwwwwwssk...kkk........';
+    if (y === 11) return '...kkggggggkk...kdddk.......';
+    if (y === 12) return '...kggggggggk...ksssk.......';
+    if (y === 13) return '..kgggggggggk..kddddk.......';
+    if (y === 14) return '..kggssgggggk..kssssk.......';
+    if (y === 15) return '.kggssssggggk..kddddk.......';
+    return r;
+  });
+  const RAC_DOZE = [
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '.....kk...kk................',
+    '....kskk.kksk...............',
+    '...kgsggggsgk...kkkk........',
+    '..kggssggggsgk.kdddk........',
+    '.kdddddkkdddddkksssk........',
+    'kdddddgkkdgddddkdddk........',
+    'kdddsswwwwssdddksssk........',
+    '.ksswwkkkkwwsskkdddk........',
+    '..kggggggggggkkssssk........',
+    '..kggssssggggkddddk.........',
+    '..kdgssssggggksssk..........',
+    '...kdgsssgggkddddk..........',
+    '....kddkggkkssskk...........',
+    '....kkkk.kkkkkk.............',
+    '............................',
+    '............................',
+    '............................',
+  ];
+
+  // Validate sprite drawing with optional firelight rim lighting!
+  function drawSprite(rows, ox, oy, fireSide, warmStrength, opts = {}) {
+    const h = rows.length;
+    const x0 = Math.round(ox);
+    const y0 = Math.round(oy);
+    for (let y = 0; y < h; y++) {
+      const row = rows[y];
+      const w = row.length;
+      for (let x = 0; x < w; x++) {
+        const ch = row[x];
+        if (ch === '.') continue;
+        let col = SPRITE_PAL[ch];
+        if (!col) continue;
+
+        // Subtle warm firelight rim on the edge facing the campfire
+        if (warmStrength > 0.12 && fireSide !== 0) {
+          const nearEdge = fireSide < 0
+            ? (x === 0 || row[x - 1] === '.' || (x === 1 && row[0] === 'k'))
+            : (x === w - 1 || row[x + 1] === '.' || (x === w - 2 && row[w - 1] === 'k'));
+          const outerPixel = ch !== 'k';
+          if (nearEdge && outerPixel) {
+            const glowCol = warmStrength > 0.65 ? C.fireAmber : C.fireOrange;
+            col = ditherMix(col, glowCol, Math.min(0.82, warmStrength * 0.65), x0 + x, y0 + y);
+          }
+        }
+        // Subtle hop shadow/tint option unused; just crisp pixel
+        if (opts.tintCol && ch !== 'k' && opts.tintAmt > 0) {
+          col = ditherMix(col, opts.tintCol, opts.tintAmt, x0 + x, y0 + y);
+        }
+        putPx(x0 + x, y0 + y, col);
+      }
+    }
+  }
+
+  // Soft pixel oval shadow underneath grounded animals
+  function drawShadow(cx, cy, rx, ry) {
+    for (let y = Math.round(cy - ry); y <= Math.round(cy + ry); y++) {
+      for (let x = Math.round(cx - rx); x <= Math.round(cx + rx); x++) {
+        const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+        if (d <= 1.0 && bayer(x, y) < 0.52 * (1 - d * 0.5)) {
+          putPx(x, y, C.void);
+        }
+      }
+    }
+  }
+
+  // Tiny pixel speech bubble / heart reaction popup
+  const BUBBLE_ICONS = {
+    heart: [
+      '.rr.rr.',
+      'rrrrrrr',
+      'rwwrrrr',
+      'rrrrrrr',
+      '.rrrrr.',
+      '..rrr..',
+      '...r...',
+    ],
+    note: [
+      '...kkk.',
+      '...kwwk',
+      '...k..k',
+      '.kkk..k',
+      'kwwk.kk',
+      'kwwkwwk',
+      '.kk..k.',
+    ],
+    star: [
+      '...a...',
+      '..awa..',
+      'aaawaaa',
+      '.awawa.',
+      '.a...a.',
+      'a.....a',
+    ],
+    spark: [
+      '...a...',
+      '..awa..',
+      '.aowoa.',
+      '..ara..',
+      '...r...',
+    ],
+    marshmallow: [
+      '.kkkkk.',
+      'kwwwwwk',
+      'kwwaawk',
+      'kwaaaak',
+      '.kkkkk.',
+      '...b...',
+      '..b....',
+    ]
+  };
+
+  function drawReactionBubble(cx, bottomY, iconKey, ageFrames) {
+    const bob = (ageFrames % 6 < 3) ? 0 : -1;
+    const pop = ageFrames === 0 ? 1 : 0;
+    const by = Math.round(bottomY - 13 + bob + pop);
+    const bx = Math.round(cx - 6);
+    const bw = 13;
+    const bh = 11;
+
+    // Cream rounded bubble with dark void outline
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        const corner = (x === 0 || x === bw - 1) && (y === 0 || y === bh - 1);
+        if (corner) continue;
+        const border = x === 0 || x === bw - 1 || y === 0 || y === bh - 1;
+        putPx(bx + x, by + y, border ? C.void : C.cream);
+      }
+    }
+    // Little pointer triangle
+    putPx(bx + 5, by + bh, C.cream);
+    putPx(bx + 6, by + bh, C.cream);
+    putPx(bx + 4, by + bh, C.void);
+    putPx(bx + 7, by + bh, C.void);
+    putPx(bx + 5, by + bh + 1, C.void);
+    putPx(bx + 6, by + bh + 1, C.void);
+
+    // Draw tiny icon centered inside
+    const icon = BUBBLE_ICONS[iconKey] || BUBBLE_ICONS.heart;
+    const ix = bx + Math.floor((bw - icon[0].length) / 2);
+    const iy = by + Math.floor((bh - icon.length) / 2);
+    for (let y = 0; y < icon.length; y++) {
+      for (let x = 0; x < icon[y].length; x++) {
+        const col = SPRITE_PAL[icon[y][x]];
+        if (col) putPx(ix + x, iy + y, col);
+      }
+    }
+  }
+
+  // Tiny drifting "z" for sleeping animals
+  function drawZ(x, y, large) {
+    const col = C.creamShade;
+    const ox = Math.round(x);
+    const oy = Math.round(y);
+    if (large) {
+      for (let i = 0; i < 4; i++) {
+        putPx(ox + i, oy, col);
+        putPx(ox + i, oy + 4, col);
+      }
+      putPx(ox + 3, oy + 1, col);
+      putPx(ox + 2, oy + 2, col);
+      putPx(ox + 1, oy + 3, col);
+    } else {
+      putPx(ox, oy, col); putPx(ox + 1, oy, col); putPx(ox + 2, oy, col);
+      putPx(ox + 1, oy + 1, col);
+      putPx(ox, oy + 2, col); putPx(ox + 1, oy + 2, col); putPx(ox + 2, oy + 2, col);
+    }
+  }
+
+  // Tiny floating pixel heart (when waking/clicking quickly)
+  function drawTinyHeart(x, y) {
+    const ox = Math.round(x);
+    const oy = Math.round(y);
+    const map = [
+      '.r.r.',
+      'rrwrr',
+      'rrrrr',
+      '.rrr.',
+      '..r..',
+    ];
+    for (let r = 0; r < map.length; r++) {
+      for (let c = 0; c < map[r].length; c++) {
+        const col = SPRITE_PAL[map[r][c]];
+        if (col) putPx(ox + c, oy + r, col);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Game / Campfire State
+  // ---------------------------------------------------------------------------
+  let logs = 1;                  // integer logs currently placed (0..12+)
+  let heat = 1.0;                // smooth warmth value (slowly burns down if idle!)
+  let lastActionTime = performance.now();
+  let frameCount = 0;
+  let lastFrameTs = 0;
+  let statusOverride = null;
+  let statusOverrideUntil = 0;
+
+  // Dropping logs animation queue
+  const fallingLogs = [];
+  // Embers / sparks rising from fire
+  const embers = [];
+  // Smoke puffs when logs drop or fire is small
+  const smoke = [];
+
+  // Animals definition (carefully placed with zero overlap around the clearing!)
+  const ANIMALS = [
+    {
+      id: 'bunny',
+      name: 'Bunny',
+      threshold: 2,
+      w: 24, h: 24,
+      homeX: 52, homeY: 138,
+      startX: -26, startY: 140,
+      curX: -26, curY: 140,
+      present: false,
+      leaving: false,
+      arrived: false,
+      dozing: false,
+      fireSide: 1, // fire is to the RIGHT of bunny
+      icon: 'heart',
+      noteFreq: 587.33, // D5
+      blinkTimer: 16,
+      blinkFrames: 0,
+      altTimer: 26,
+      altFrames: 0,
+      reaction: null,
+      hopOffset: 0,
+      zPhase: 0,
+      arriveMsg: 'A bunny hopped over',
+    },
+    {
+      id: 'fox',
+      name: 'Fox',
+      threshold: 4,
+      w: 28, h: 26,
+      homeX: 122, homeY: 117,
+      startX: 204, startY: 119,
+      curX: 204, curY: 119,
+      present: false,
+      leaving: false,
+      arrived: false,
+      dozing: false,
+      fireSide: -1, // fire is to the LEFT of fox
+      icon: 'note',
+      noteFreq: 523.25, // C5
+      blinkTimer: 22,
+      blinkFrames: 0,
+      altTimer: 18,
+      altFrames: 0,
+      reaction: null,
+      hopOffset: 0,
+      zPhase: 4,
+      arriveMsg: 'A fox joined in',
+    },
+    {
+      id: 'bear',
+      name: 'Bear',
+      threshold: 6,
+      w: 34, h: 30,
+      homeX: 15, homeY: 115,
+      startX: -38, startY: 117,
+      curX: -38, curY: 117,
+      present: false,
+      leaving: false,
+      arrived: false,
+      dozing: false,
+      fireSide: 1,
+      icon: 'heart',
+      noteFreq: 329.63, // E4
+      blinkTimer: 14,
+      blinkFrames: 0,
+      altTimer: 20,
+      altFrames: 0,
+      reaction: null,
+      hopOffset: 0,
+      zPhase: 8,
+      arriveMsg: 'A sleepy bear arrived',
+    },
+    {
+      id: 'owl',
+      name: 'Owl',
+      threshold: 8,
+      w: 24, h: 26,
+      homeX: OWL_PERCH_X - 12, homeY: OWL_PERCH_Y - 24,
+      startX: 206, startY: 22,
+      curX: 206, curY: 22,
+      present: false,
+      leaving: false,
+      arrived: false,
+      dozing: false,
+      fireSide: -1,
+      icon: 'star',
+      noteFreq: 440.00, // A4
+      blinkTimer: 20,
+      blinkFrames: 0,
+      altTimer: 28,
+      altFrames: 0,
+      reaction: null,
+      hopOffset: 0,
+      zPhase: 12,
+      arriveMsg: 'An owl perched above',
+    },
+    {
+      id: 'raccoon',
+      name: 'Raccoon',
+      threshold: 10,
+      w: 28, h: 26,
+      homeX: 141, homeY: 144,
+      startX: 206, startY: 146,
+      curX: 206, curY: 146,
+      present: false,
+      leaving: false,
+      arrived: false,
+      dozing: false,
+      fireSide: -1,
+      icon: 'marshmallow',
+      noteFreq: 659.25, // E5
+      blinkTimer: 18,
+      blinkFrames: 0,
+      altTimer: 16,
+      altFrames: 0,
+      reaction: null,
+      hopOffset: 0,
+      zPhase: 16,
+      arriveMsg: "Everyone's here",
+    }
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Web Audio API Synthesizer (soft crackling fire + gentle foley)
+  // ---------------------------------------------------------------------------
+  let audioCtx = null;
+  let masterGain = null;
+  let rumbleGain = null;
+  let rumbleFilter = null;
+  let crackleTimer = null;
+  let audioStarted = false;
+  let muted = false;
+
+  function ensureAudio() {
+    if (!audioStarted) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.72;
+      masterGain.connect(audioCtx.destination);
+
+      // Soft warm brown-noise fire bed
+      const bufSize = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.04 * white) / 1.04;
+        data[i] = last * 3.2;
+      }
+
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+
+      rumbleFilter = audioCtx.createBiquadFilter();
+      rumbleFilter.type = 'bandpass';
+      rumbleFilter.frequency.value = 320;
+      rumbleFilter.Q.value = 0.7;
+
+      rumbleGain = audioCtx.createGain();
+      rumbleGain.gain.value = 0.04;
+
+      noiseSrc.connect(rumbleFilter);
+      rumbleFilter.connect(rumbleGain);
+      rumbleGain.connect(masterGain);
+      noiseSrc.start();
+
+      audioStarted = true;
+      scheduleCrackle();
+    } else if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    updateAudioBed();
+  }
+
+  function updateAudioBed() {
+    if (!audioStarted || !audioCtx || !rumbleGain) return;
+    const now = audioCtx.currentTime;
+    const h = Math.max(0, Math.min(10, heat)) / 10;
+    const targetGain = muted ? 0 : (0.015 + h * 0.14);
+    const targetFreq = 220 + h * 360;
+    rumbleGain.gain.setTargetAtTime(targetGain, now, 0.25);
+    rumbleFilter.frequency.setTargetAtTime(targetFreq, now, 0.35);
+    masterGain.gain.setTargetAtTime(muted ? 0 : 0.75, now, 0.08);
+  }
+
+  function playCracklePop(strength = 1) {
+    if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const dur = 0.005 + Math.random() * 0.014;
+    const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1400 + Math.random() * 3400;
+    filter.Q.value = 1.6 + Math.random() * 2.5;
+
+    const g = audioCtx.createGain();
+    const vol = (0.04 + Math.random() * 0.09) * strength;
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(masterGain);
+    src.start(now);
+  }
+
+  function scheduleCrackle() {
+    clearTimeout(crackleTimer);
+    if (!audioStarted) return;
+    const h = Math.max(0.05, Math.min(10, heat)) / 10;
+    if (!muted && audioCtx && audioCtx.state === 'running' && Math.random() < 0.45 + h * 0.5) {
+      playCracklePop(0.45 + h * 0.75);
+      // Occasional double-snap
+      if (Math.random() < 0.25 * h) {
+        setTimeout(() => playCracklePop(0.4 + h * 0.5), 25 + Math.random() * 65);
+      }
+    }
+    const delay = (1 - h * 0.7) * (240 + Math.random() * 520) + 75;
+    crackleTimer = setTimeout(scheduleCrackle, delay);
+  }
+
+  function playLogThud() {
+    if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    // Soft hollow wooden thump
+    const osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(165 + Math.random() * 25, now);
+    osc.frequency.exponentialRampToValueAtTime(64, now + 0.09);
+
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.24, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    // Burst of happy warm crackles when log catches
+    setTimeout(() => {
+      playCracklePop(1.2);
+      setTimeout(() => playCracklePop(0.85), 48);
+      setTimeout(() => playCracklePop(0.65), 115);
+    }, 65);
+  }
+
+  function playSoftChime(freq) {
+    if (!audioStarted || muted || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.14);
+
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.09, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.3);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Actions & Status Updates
+  // ---------------------------------------------------------------------------
+  function setTempStatus(msg, ms = 3200) {
+    statusOverride = msg;
+    statusOverrideUntil = performance.now() + ms;
+    refreshUI();
+  }
+
+  function computeStatus() {
+    if (statusOverride && performance.now() < statusOverrideUntil) {
+      return statusOverride;
+    }
+    const arrivedCount = ANIMALS.filter(a => a.present && !a.leaving).length;
+    const allDozing = arrivedCount > 0 && ANIMALS.filter(a => a.present && !a.leaving).every(a => a.dozing);
+
+    if (heat < 0.55) {
+      return arrivedCount > 0 ? 'All tucked asleep' : 'Just embers';
+    }
+    if (allDozing) return 'Getting sleepy';
+    if (logs === 0) return 'Just embers';
+    if (logs === 1) return 'Just a spark';
+    if (logs === 2) return 'Warming up';
+    if (logs === 3) return 'Getting cozy';
+    if (logs === 4) return 'Cozy glow';
+    if (logs === 5) return 'Crackling nicely';
+    if (logs === 6) return 'Nice and toasty';
+    if (logs === 7) return 'Bright and warm';
+    if (logs === 8) return 'Forest gathering';
+    if (logs === 9) return 'Almost a full house';
+    return "Everyone's here";
+  }
+
+  function refreshUI() {
+    statusText.textContent = computeStatus();
+    logCountEl.textContent = logs === 1 ? '1 log' : `${logs} logs`;
+    undoBtn.disabled = logs <= 0;
+
+    ANIMALS.forEach((a, i) => {
+      const dot = animalDots[i];
+      const here = a.present && !a.leaving;
+      dot.classList.toggle('here', here);
+      dot.classList.toggle('lit', !here && logs >= a.threshold - 1);
+    });
+
+    muteBtn.classList.toggle('muted', muted);
+    soundIconOn.style.display = muted ? 'none' : 'block';
+    soundIconOff.style.display = muted ? 'block' : 'none';
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute campfire sound' : 'Mute campfire sound');
+  }
+
+  function spawnSparkBurst(count, baseY = FIRE_CY - 4) {
+    for (let i = 0; i < count; i++) {
+      embers.push({
+        x: FIRE_CX + (Math.random() - 0.5) * 14,
+        y: baseY - Math.random() * 6,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -0.9 - Math.random() * 1.6,
+        life: 0,
+        maxLife: 10 + Math.floor(Math.random() * 16),
+        hot: Math.random() > 0.35
+      });
+    }
+  }
+
+  function syncAnimalsToLogs() {
+    for (const a of ANIMALS) {
+      if (logs >= a.threshold) {
+        if (!a.present || a.leaving) {
+          a.present = true;
+          a.leaving = false;
+          a.dozing = false;
+          if (!a.arrived) {
+            a.curX = a.startX;
+            a.curY = a.startY;
+          }
+          setTempStatus(a.arriveMsg, 3400);
+          setTimeout(() => playSoftChime(a.noteFreq), 220);
+        }
+      } else if (a.present && !a.leaving) {
+        // Undo sent logs back below arrival threshold
+        a.leaving = true;
+        a.dozing = false;
+        a.reaction = null;
+      }
+    }
+  }
+
+  function addLog() {
+    ensureAudio();
+    lastActionTime = performance.now();
+
+    if (logs < 12) {
+      logs += 1;
+    }
+    // Restoke heat brightly (keeps extra headroom above decay!)
+    heat = Math.max(heat + 1.25, logs);
+    if (heat > 11.5) heat = 11.5;
+
+    // Wake up any dozing animals joyfully
+    for (const a of ANIMALS) {
+      if (a.present && !a.leaving && a.dozing) {
+        a.dozing = false;
+        a.hopOffset = -2;
+      }
+    }
+
+    // Drop a tumbling log from above into the fire
+    fallingLogs.push({
+      x: FIRE_CX + (Math.random() - 0.5) * 10,
+      y: FIRE_CY - 42,
+      vy: 3.5,
+      rot: Math.floor(Math.random() * 4),
+      landed: false,
+      side: Math.random() > 0.5 ? 1 : -1
+    });
+
+    syncAnimalsToLogs();
+    updateAudioBed();
+    refreshUI();
+  }
+
+  function undoLog() {
+    ensureAudio();
+    if (logs <= 0) return;
+    logs -= 1;
+    heat = Math.min(heat, logs + 0.15);
+    lastActionTime = performance.now();
+    syncAnimalsToLogs();
+    updateAudioBed();
+    refreshUI();
+  }
+
+  function toggleMute() {
+    ensureAudio();
+    muted = !muted;
+    updateAudioBed();
+    refreshUI();
+  }
+
+  function reactAnimal(a) {
+    ensureAudio();
+    const icons = [a.icon, 'heart', 'note', 'spark'];
+    const pick = a.dozing ? 'heart' : icons[Math.floor(Math.random() * 2) === 0 ? 0 : Math.floor(Math.random() * icons.length)];
+    a.reaction = { icon: pick, age: 0, maxAge: 16 };
+    a.hopOffset = -2;
+    if (a.dozing) {
+      a.dozing = false;
+      a.blinkFrames = 0;
+    }
+    playSoftChime(a.noteFreq * (a.id === 'bear' ? 1.2 : 1.0));
+  }
+
+  // Event listeners
+  addBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    addLog();
+  });
+
+  undoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    undoLog();
+  });
+
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMute();
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * W;
+    const cy = ((e.clientY - rect.top) / rect.height) * H;
+
+    // 1. Check animals first (reverse order so front-most wins, generous mobile padding!)
+    const hitPad = 6;
+    for (let i = ANIMALS.length - 1; i >= 0; i--) {
+      const a = ANIMALS[i];
+      if (!a.present || a.leaving) continue;
+      if (cx >= a.curX - hitPad && cx <= a.curX + a.w + hitPad &&
+          cy >= a.curY - hitPad && cy <= a.curY + a.h + hitPad) {
+        reactAnimal(a);
+        return;
+      }
+    }
+
+    // 2. Check campfire ring & flames
+    if (cx >= FIRE_CX - 28 && cx <= FIRE_CX + 28 && cy >= FIRE_CY - 46 && cy <= FIRE_CY + 16) {
+      addLog();
+      return;
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space' || e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      addLog();
+    } else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
+      undoLog();
+    } else if (e.key === 'm' || e.key === 'M') {
+      toggleMute();
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Simulation Tick (runs at cozy 8 fps)
+  // ---------------------------------------------------------------------------
+  function stepSimulation(now) {
+    frameCount++;
+    const idleSec = (now - lastActionTime) / 1000;
+
+    // Slowly burn down the fire if left alone (starts softly after 9 seconds idle)
+    if (idleSec > 9 && heat > 0.2) {
+      const burnRate = 0.011; // ~0.088 per second -> noticeable dim & sleepy animals!
+      heat = Math.max(0.2, heat - burnRate);
+      // Gradually let visual logs burn down when heat sinks well below them
+      if (logs > 0 && heat < logs - 0.85) {
+        // Keep logs count as fuel that's dwindling gently toward 0 when totally neglected
+        if (idleSec > 28 && frameCount % 22 === 0 && logs > 0) {
+          logs = Math.max(0, logs - 1);
+        }
+      }
+      updateAudioBed();
+    }
+
+    // Update animal arrival, leaving, idle cycles & dozing
+    const heatRatio = Math.max(0, Math.min(1, heat / 10));
+    for (const a of ANIMALS) {
+      if (a.hopOffset < 0) a.hopOffset = Math.min(0, a.hopOffset + 1);
+
+      if (a.reaction) {
+        a.reaction.age++;
+        if (a.reaction.age >= a.reaction.maxAge) a.reaction = null;
+      }
+
+      if (!a.present) continue;
+
+      const targetX = a.leaving ? a.startX : a.homeX;
+      const targetY = a.leaving ? a.startY : a.homeY;
+      const dx = targetX - a.curX;
+      const dy = targetY - a.curY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 0.8) {
+        a.arrived = false;
+        const speed = a.id === 'owl' ? 6.5 : (a.id === 'bear' ? 2.6 : 4.2);
+        const step = Math.min(speed, dist);
+        a.curX += (dx / dist) * step;
+        a.curY += (dy / dist) * step;
+        // Cute hop bounce while walking in!
+        if (a.id === 'bunny') {
+          a.hopOffset = (frameCount % 2 === 0) ? -4 : 0;
+        } else if (a.id !== 'owl') {
+          a.hopOffset = (frameCount % 2 === 0) ? -1 : 0;
+        }
+      } else {
+        a.curX = targetX;
+        a.curY = targetY;
+        if (a.leaving) {
+          a.present = false;
+          a.leaving = false;
+          a.arrived = false;
+          continue;
+        }
+        a.arrived = true;
+
+        // Animals doze off as the fire burns down (or if left alone awhile)
+        const sleepThreshold = Math.max(0.55, a.threshold - 1.25);
+        const sleepyIdle = idleSec > 18 + (10 - a.threshold) * 1.4;
+        if (!a.reaction) {
+          if (heat < sleepThreshold || (sleepyIdle && heat < logs - 0.15) || heat < 0.75) {
+            a.dozing = true;
+          } else if (heat > sleepThreshold + 0.5 && !sleepyIdle) {
+            a.dozing = false;
+          }
+        }
+      }
+
+      // Idle blink & secondary animation timers
+      if (!a.dozing && a.arrived) {
+        if (a.blinkFrames > 0) a.blinkFrames--;
+        else if (--a.blinkTimer <= 0) {
+          a.blinkFrames = 2;
+          a.blinkTimer = 14 + Math.floor(Math.random() * 24);
+        }
+
+        if (a.altFrames > 0) a.altFrames--;
+        else if (--a.altTimer <= 0) {
+          a.altFrames = 4;
+          a.altTimer = 14 + Math.floor(Math.random() * 20);
+        }
+      }
+    }
+
+    // Update falling logs
+    for (let i = fallingLogs.length - 1; i >= 0; i--) {
+      const fl = fallingLogs[i];
+      fl.y += fl.vy;
+      fl.vy += 2.1;
+      fl.rot = (fl.rot + 1) % 4;
+      if (fl.y >= FIRE_CY - 2) {
+        spawnSparkBurst(11, FIRE_CY - 4);
+        smoke.push({ x: FIRE_CX - 2, y: FIRE_CY - 8, vy: -1.1, life: 0, maxLife: 12 });
+        smoke.push({ x: FIRE_CX + 3, y: FIRE_CY - 10, vy: -1.0, life: 0, maxLife: 14 });
+        playLogThud();
+        fallingLogs.splice(i, 1);
+      }
+    }
+
+    // Spawn ambient rising embers scaled to heat
+    const emberChance = heat > 0.4 ? (0.3 + heatRatio * 0.7) : 0.08;
+    if (Math.random() < emberChance) {
+      embers.push({
+        x: FIRE_CX + (Math.random() - 0.5) * (6 + heatRatio * 12),
+        y: FIRE_CY - 6 - Math.random() * (6 + heatRatio * 14),
+        vx: (Math.random() - 0.5) * 0.75,
+        vy: -1.0 - Math.random() * (0.9 + heatRatio * 1.1),
+        life: 0,
+        maxLife: 14 + Math.floor(Math.random() * 22),
+        hot: Math.random() > 0.4
+      });
+    }
+    if (embers.length > 42) embers.splice(0, embers.length - 42);
+
+    for (let i = embers.length - 1; i >= 0; i--) {
+      const em = embers[i];
+      em.x += em.vx + Math.sin(frameCount * 0.45 + i * 1.7) * 0.45;
+      em.y += em.vy;
+      em.life++;
+      if (em.life >= em.maxLife || em.y < 18) embers.splice(i, 1);
+    }
+
+    // Occasional gentle wisps of dithered smoke
+    if (heat > 0.15 && Math.random() < 0.24) {
+      smoke.push({
+        x: FIRE_CX + (Math.random() - 0.5) * 6,
+        y: FIRE_CY - 14 - heatRatio * 18,
+        vy: -0.95 - Math.random() * 0.35,
+        life: 0,
+        maxLife: 18 + Math.floor(Math.random() * 12)
+      });
+    }
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const s = smoke[i];
+      s.y += s.vy;
+      s.x += Math.sin(frameCount * 0.2 + i) * 0.45 + 0.18;
+      s.life++;
+      if (s.life >= s.maxLife || s.y < 12) smoke.splice(i, 1);
+    }
+
+    // Keep UI synced as fire slowly cools
+    if (frameCount % 6 === 0) refreshUI();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Full 200x200 Dithered Pixel Scene Renderer (NO gradients, NO blur!)
+  // ---------------------------------------------------------------------------
+  function renderScene() {
+    // Flickering fire heat (discrete stepped pulse at 8 fps)
+    const flicker =
+      Math.sin(frameCount * 1.7) * 0.045 +
+      Math.cos(frameCount * 2.9) * 0.03 +
+      (Math.random() - 0.5) * 0.035;
+    const hNorm = Math.max(0, Math.min(1, heat / 10));
+    const glowScale = heat <= 0.1 ? 0.18 : (0.34 + hNorm * 0.88 + flicker);
+
+    // Radii of dithered light pools expanding across the clearing as logs are added
+    const groundRX = 28 + glowScale * 76;
+    const groundRY = 11 + glowScale * 30;
+    const skyWarmR = 30 + glowScale * 66;
+
+    // 1. Night Sky, Stars, Crescent Moon & Moonlight Halo
+    for (let y = 0; y < 130; y++) {
+      const skyBaseT = Math.pow(y / 128, 1.35) * 0.68;
+      for (let x = 0; x < W; x++) {
+        let t = skyBaseT;
+
+        // Subtle atmospheric band texture reminiscent of Glen Orrin sky
+        const cloudWave = Math.sin(x * 0.03 + y * 0.06) * 0.045;
+        t += cloudWave;
+
+        // Crescent moon dithered halo
+        const dm = Math.hypot(x - MOON_X, y - MOON_Y);
+        if (dm < 46) {
+          const halo = Math.pow(1 - dm / 46, 1.9) * 0.42;
+          t += halo;
+        }
+
+        // Subtle cozy horizon haze right behind the roaring campfire (no sparse red specks in high sky)
+        const df = Math.hypot((x - FIRE_CX) * 0.9, (y - (FIRE_CY - 16)) * 1.35);
+        let col = ditherRamp(t, x, y, SKY_RAMP);
+        if (heat > 1.8 && y > 92 && df < skyWarmR * 0.78) {
+          const warm = Math.pow(1 - df / (skyWarmR * 0.78), 2.1) * (0.12 + hNorm * 0.34);
+          if (warm > bayer(x, y)) col = hNorm > 0.75 && df < 34 ? C.emberDeep : C.teal;
+        }
+
+        putPx(x, y, col);
+      }
+    }
+
+    // Crisp crescent moon (with tiny subtle shaded edge)
+    for (let y = MOON_Y - MOON_R; y <= MOON_Y + MOON_R; y++) {
+      for (let x = MOON_X - MOON_R; x <= MOON_X + MOON_R; x++) {
+        const d1 = Math.hypot(x - MOON_X, y - MOON_Y);
+        const d2 = Math.hypot(x - (MOON_X + 5.2), y - (MOON_Y - 3.6));
+        if (d1 <= MOON_R && d2 >= MOON_R * 0.88) {
+          const edge = d1 > MOON_R - 1.5 || d2 < MOON_R * 0.96;
+          putPx(x, y, edge ? ditherMix(C.creamShade, C.cream, 0.55, x, y) : C.cream);
+        }
+      }
+    }
+
+    // Twinkling stars
+    for (const s of STARS) {
+      const wave = Math.sin(frameCount * s.rate * 0.55 + s.phase);
+      if (wave < -0.35) continue;
+      if (pineMask[s.y * W + s.x] !== 0) continue;
+      const bright = wave > 0.55;
+      putPx(s.x, s.y, bright ? C.cream : C.creamShade);
+      if (s.big && wave > 0.72) {
+        putPx(s.x - 1, s.y, C.sage);
+        putPx(s.x + 1, s.y, C.sage);
+        putPx(s.x, s.y - 1, C.sage);
+        putPx(s.x, s.y + 1, C.sage);
+      }
+    }
+
+    // 2. Distant Hills & Rolling Mid Hills (heavy ordered Bayer shading!)
+    for (let x = 0; x < W; x++) {
+      const top = hillFarY[x];
+      const nextTop = hillFarY[Math.min(W - 1, x + 1)];
+      const sunSlope = nextTop < top ? 0.14 : -0.06; // subtle moonlit ridge side
+      for (let y = top; y < groundTopY[x] + 2; y++) {
+        const depth = (y - top) / 36;
+        let t = Math.max(0, 0.82 - depth * 0.68 + sunSlope);
+        if (y - top <= 1 && Math.abs(x - MOON_X) < 88) t += 0.16;
+        putPx(x, y, ditherRamp(t, x, y, HILL_FAR_RAMP));
+      }
+
+      const mTop = hillMidY[x];
+      for (let y = mTop; y < groundTopY[x] + 3; y++) {
+        const depth = (y - mTop) / 18;
+        const t = Math.max(0, 0.65 - depth * 0.58);
+        putPx(x, y, ditherRamp(t, x, y, HILL_MID_RAMP));
+      }
+    }
+
+    // 3. Background & Foreground Pine Silhouettes (with warm trunk rim-light!)
+    for (let y = 0; y < 146; y++) {
+      for (let x = 0; x < W; x++) {
+        const m = pineMask[y * W + x];
+        if (m === 0) continue;
+        if (m === 1) {
+          // Background misty pines
+          const t = 0.25 + (1 - (y / 140)) * 0.22;
+          putPx(x, y, ditherMix(C.pineDark, C.teal, t, x, y));
+        } else if (m === 2) {
+          // Foreground deep pine foliage with moon/fire edge bounce
+          const distFire = Math.hypot((x - FIRE_CX) * 0.9, (y - FIRE_CY) * 0.85);
+          const edgeL = x > 0 && pineMask[y * W + x - 1] === 0;
+          const edgeR = x < W - 1 && pineMask[y * W + x + 1] === 0;
+          const facesFire = (x < FIRE_CX && edgeR) || (x > FIRE_CX && edgeL);
+
+          let col = C.pineDark;
+          if (y < 95 && bayer(x, y) < 0.22) col = C.pineMid;
+          if (y > 96 && distFire < groundRX * 1.15) {
+            const warm = Math.pow(1 - distFire / (groundRX * 1.15), 1.8) * (0.28 + hNorm * 0.5);
+            if (facesFire) {
+              col = ditherMix(C.pineMid, hNorm > 0.45 ? C.fireOrange : C.emberDeep, Math.min(0.85, warm * 1.3), x, y);
+            } else {
+              col = ditherMix(C.pineDark, C.forestMid, warm * 0.75, x, y);
+            }
+          }
+          putPx(x, y, col);
+        } else if (m === 3) {
+          // Foreground trunk catching warm campfire orange on the inward side
+          const distFire = Math.hypot(x - FIRE_CX, y - FIRE_CY);
+          const innerSide = (x < FIRE_CX && pineMask[y * W + x + 1] !== 3) || (x > FIRE_CX && pineMask[y * W + x - 1] !== 3);
+          const warm = Math.max(0, 1 - distFire / (groundRX * 1.1)) * (0.35 + hNorm * 0.65);
+          let col = C.barkDark;
+          if (innerSide && warm > 0.15) {
+            col = ditherMix(C.barkMid, hNorm > 0.55 ? C.fireOrange : C.emberDeep, warm * 0.85, x, y);
+          } else {
+            col = ditherMix(C.barkDark, C.barkMid, warm * 0.5, x, y);
+          }
+          putPx(x, y, col);
+        }
+      }
+    }
+
+    // 4. Owl's Branch (with subtle firelight underside!)
+    for (let y = 70; y < 96; y++) {
+      for (let x = 142; x < W; x++) {
+        const b = branchMask[y * W + x];
+        if (b === 0) continue;
+        if (b === 3) {
+          putPx(x, y, bayer(x, y) < 0.3 ? C.pineMid : C.pineDark);
+        } else if (b === 2) {
+          const moonCatch = Math.max(0, 1 - Math.abs(x - 158) / 22) * 0.35;
+          putPx(x, y, ditherMix(C.barkMid, C.barkLight, moonCatch, x, y));
+        } else {
+          const warm = hNorm * Math.max(0, 1 - (x - 144) / 38) * 0.55;
+          putPx(x, y, ditherMix(C.barkDark, C.barkMid, warm, x, y));
+        }
+      }
+    }
+
+    // 5. Forest Floor Ground with Expanding Bayer-Dithered Campfire Glow!
+    for (let x = 0; x < W; x++) {
+      const gTop = groundTopY[x];
+      for (let y = gTop; y < H; y++) {
+        const dx = (x - FIRE_CX) / groundRX;
+        const dy = (y - FIRE_CY) / groundRY;
+        const dist = Math.hypot(dx, dy);
+
+        // Soft organic dithered texture across the moss
+        const tex = (hash2(x >> 1, y >> 1) - 0.5) * 0.06;
+        let light = Math.max(0, 1 - dist) + tex;
+
+        let col;
+        if (light <= 0.06) {
+          col = y > 176 ? ditherMix(C.forestDark, C.void, (y - 176) / 24, x, y) : C.forestDark;
+        } else if (light < 0.32) {
+          col = ditherMix(C.forestDark, C.forestMid, (light - 0.06) / 0.26, x, y);
+        } else if (light < 0.56) {
+          col = ditherMix(C.forestMid, C.forestLit, (light - 0.32) / 0.24, x, y);
+        } else if (light < 0.76) {
+          col = ditherMix(C.forestLit, C.forestGlow, (light - 0.56) / 0.2, x, y);
+        } else if (light < 0.9) {
+          const t = (light - 0.76) / 0.14;
+          col = heat > 0.6 ? ditherMix(C.forestGlow, C.fireRed, t * 0.55, x, y) : C.forestGlow;
+        } else {
+          const t = Math.min(1, (light - 0.9) / 0.1);
+          col = heat > 0.8 ? ditherMix(C.fireRed, C.fireOrange, t * (0.45 + hNorm * 0.45), x, y) : C.emberDeep;
+        }
+        putPx(x, y, col);
+      }
+    }
+
+    // Little grass tuft blades responding to the glow
+    for (const g of TUFTS) {
+      const dist = Math.hypot((g.x - FIRE_CX) / groundRX, (g.y - FIRE_CY) / groundRY);
+      const col = dist < 0.45 ? C.forestGlow : (dist < 0.72 ? C.forestLit : (dist < 0.95 ? C.forestMid : C.pineDark));
+      putPx(g.x, g.y, col);
+      putPx(g.x, g.y - 1, col);
+      if (g.tall) {
+        putPx(g.x + 1, g.y - 1, col);
+        putPx(g.x - 1, g.y - 2, col);
+      }
+    }
+
+    // Subtle tiny dark dirt/ash bed inside the stone ring
+    for (let y = FIRE_CY - 6; y <= FIRE_CY + 6; y++) {
+      for (let x = FIRE_CX - 17; x <= FIRE_CX + 17; x++) {
+        const d = Math.hypot((x - FIRE_CX) / 16.5, (y - (FIRE_CY + 0.5)) / 5.5);
+        if (d <= 1.0) {
+          let col = C.barkDark;
+          if (d < 0.68 && heat > 0.15) {
+            const emberPulse = (0.3 + hNorm * 0.65) + Math.sin(frameCount * 1.1 + x * 0.7 + y) * 0.15;
+            col = ditherMix(C.emberDeep, C.fireOrange, Math.max(0, emberPulse * (1 - d)), x, y);
+          } else {
+            col = ditherMix(C.void, C.barkDark, 1 - d * 0.6, x, y);
+          }
+          putPx(x, y, col);
+        }
+      }
+    }
+
+    // 6. Background Stones of the Campfire Ring
+    drawStones(false);
+
+    // 7. Stacked Firewood Logs (visibly grow as you add logs!)
+    drawStackedLogs(hNorm);
+
+    // 8. Back Animals (Bear & Fox stand slightly behind the flames/ring)
+    const bear = ANIMALS.find(a => a.id === 'bear');
+    const fox = ANIMALS.find(a => a.id === 'fox');
+    const bunny = ANIMALS.find(a => a.id === 'bunny');
+    const owl = ANIMALS.find(a => a.id === 'owl');
+    const raccoon = ANIMALS.find(a => a.id === 'raccoon');
+
+    if (bear.present) drawAnimal(bear, hNorm);
+    if (fox.present) drawAnimal(fox, hNorm);
+
+    // 9. Animated Campfire Flames (8 fps crisp stepped pixel art!)
+    drawFlames(hNorm);
+
+    // 10. Falling Log animation
+    for (const fl of fallingLogs) {
+      drawFallingLog(Math.round(fl.x), Math.round(fl.y), fl.rot);
+    }
+
+    // 11. Front Stones of the Campfire Ring (occlude base of logs & flames!)
+    drawStones(true);
+
+    // 12. Rising Dithered Smoke & Bright Ember Pixels
+    for (const s of smoke) {
+      const lifeT = s.life / s.maxLife;
+      const rad = 1.6 + lifeT * 3.8;
+      for (let y = Math.round(s.y - rad); y <= Math.round(s.y + rad); y++) {
+        for (let x = Math.round(s.x - rad); x <= Math.round(s.x + rad); x++) {
+          const d = Math.hypot(x - s.x, y - s.y);
+          if (d <= rad && bayer(x, y) < (1 - lifeT) * 0.34 * (1 - d / rad)) {
+            putPx(x, y, ditherMix(C.deepTeal, C.mistTeal, 0.35, x, y));
+          }
+        }
+      }
+    }
+
+    for (const em of embers) {
+      const lifeT = em.life / em.maxLife;
+      const col = lifeT < 0.35
+        ? (em.hot ? C.cream : C.fireAmber)
+        : (lifeT < 0.72 ? C.fireOrange : C.fireRed);
+      putPx(Math.round(em.x), Math.round(em.y), col);
+      if (lifeT < 0.28 && em.hot) {
+        putPx(Math.round(em.x), Math.round(em.y) + 1, C.fireOrange);
+      }
+    }
+
+    // 13. Front Animals (Bunny, Raccoon + marshmallow stick, Owl on branch)
+    if (bunny.present) drawAnimal(bunny, hNorm);
+    if (raccoon.present) drawAnimal(raccoon, hNorm);
+    if (owl.present) drawAnimal(owl, hNorm);
+
+    // 14. Subtle Foreground Rim (deep pine/void bottom corners like Glen Orrin)
+    for (let x = 0; x < W; x++) {
+      for (let y = fgRimY[x]; y < H; y++) {
+        const edgeMix = Math.min(1, (y - fgRimY[x]) / 6);
+        putPx(x, y, ditherMix(C.pineDark, C.void, edgeMix, x, y));
+      }
+    }
+
+    // 15. Sleeping Zzz's & Click Reaction Bubbles (always rendered clearly on top!)
+    for (const a of ANIMALS) {
+      if (!a.present || a.leaving) continue;
+      if (a.dozing && a.arrived) {
+        const zCycle = (frameCount + a.zPhase) % 18;
+        const zx = a.curX + (a.fireSide > 0 ? a.w - 6 : 2);
+        const zy = a.curY + 3;
+        if (zCycle < 12) {
+          drawZ(zx + Math.floor(zCycle * 0.25), zy - zCycle, zCycle > 6);
+        }
+        if (zCycle > 6 && zCycle < 17) {
+          const z2 = zCycle - 7;
+          drawZ(zx + 3 + Math.floor(z2 * 0.2), zy - z2 - 2, false);
+        }
+      }
+      if (a.reaction) {
+        const anchorX = a.curX + a.w / 2;
+        const anchorY = a.curY + a.hopOffset + (a.dozing ? 5 : 0);
+        if (a.reaction.icon === 'heart' && a.reaction.age > 11) {
+          drawTinyHeart(anchorX - 2, anchorY - 12 - (a.reaction.age - 11));
+        } else {
+          drawReactionBubble(anchorX, anchorY, a.reaction.icon, a.reaction.age);
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function drawStones(frontPass) {
+    for (const st of STONES) {
+      if (st.front !== frontPass) continue;
+      const hw = Math.floor(st.w / 2);
+      const hh = Math.floor(st.h / 2);
+      for (let dy = -hh; dy <= hh; dy++) {
+        for (let dx = -hw; dx <= hw; dx++) {
+          const x = st.x + dx;
+          const y = st.y + dy;
+          const corner = Math.abs(dx) === hw && Math.abs(dy) === hh;
+          if (corner) continue;
+          const outline = Math.abs(dx) === hw || Math.abs(dy) === hh;
+          const towardFire = (x < FIRE_CX && dx > 0) || (x > FIRE_CX && dx < 0) || (frontPass && dy < 0) || (!frontPass && dy > 0);
+          let col = C.stoneMid;
+          if (outline && dy === hh) {
+            col = C.void;
+          } else if (towardFire && heat > 0.35) {
+            col = ditherMix(C.stoneLit, heat > 5 ? C.fireOrange : C.fireAmber, 0.35 + Math.min(0.45, heat * 0.05), x, y);
+          } else if (dy > 0) {
+            col = C.stoneDark;
+          } else if (dy === -hh) {
+            col = ditherMix(C.stoneMid, C.creamShade, 0.3, x, y);
+          }
+          putPx(x, y, col);
+        }
+      }
+    }
+  }
+
+  function drawStackedLogs(hNorm) {
+    const logVis = Math.min(logs, 6);
+    const baseY = FIRE_CY;
+    // Always show 1 crossed kindling bed if logs >= 0
+    if (logs === 0) {
+      drawSingleLog(FIRE_CX - 9, baseY + 1, FIRE_CX + 8, baseY - 2, true, 0.25);
+      drawSingleLog(FIRE_CX - 7, baseY - 2, FIRE_CX + 9, baseY + 2, true, 0.2);
+      return;
+    }
+    const configs = [
+      [FIRE_CX - 12, baseY + 2, FIRE_CX + 11, baseY - 2],
+      [FIRE_CX - 10, baseY - 3, FIRE_CX + 12, baseY + 2],
+      [FIRE_CX - 11, baseY - 1, FIRE_CX +  5, baseY - 8],
+      [FIRE_CX + 11, baseY - 1, FIRE_CX -  4, baseY - 9],
+      [FIRE_CX -  8, baseY - 4, FIRE_CX +  9, baseY - 10],
+      [FIRE_CX -  6, baseY - 10, FIRE_CX + 7, baseY - 3],
+    ];
+    for (let i = 0; i < logVis; i++) {
+      const [x1, y1, x2, y2] = configs[i];
+      drawSingleLog(x1, y1, x2, y2, i < 2, Math.min(1, hNorm + 0.15));
+    }
+  }
+
+  function drawSingleLog(x1, y1, x2, y2, charred, glow) {
+    const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = Math.round(x1 + (x2 - x1) * t);
+      const y = Math.round(y1 + (y2 - y1) * t);
+      const centerDist = Math.abs(t - 0.5) * 2;
+      putPx(x, y - 2, C.void);
+      const topCol = (charred && centerDist < 0.65 && glow > 0.2)
+        ? ditherMix(C.barkMid, C.fireOrange, glow * (1 - centerDist) * 0.7, x, y - 1)
+        : C.barkLight;
+      putPx(x, y - 1, topCol);
+      putPx(x, y, charred && centerDist < 0.75 ? ditherMix(C.barkDark, C.emberDeep, glow * 0.7, x, y) : C.barkMid);
+      putPx(x, y + 1, C.barkDark);
+    }
+    // Log cut end highlight
+    putPx(x2, y2 - 1, C.creamShade);
+    putPx(x2, y2, C.barkLight);
+  }
+
+  function drawFallingLog(x, y, rot) {
+    const offsets = rot % 2 === 0
+      ? [[-6, 0], [-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0], [6, 0]]
+      : [[-5, -3], [-3, -2], [-1, -1], [1, 0], [3, 1], [5, 2]];
+    for (const [dx, dy] of offsets) {
+      putPx(x + dx, y + dy - 1, C.barkLight);
+      putPx(x + dx, y + dy, C.barkMid);
+      putPx(x + dx, y + dy + 1, C.barkDark);
+      putPx(x + dx + 1, y + dy - 1, C.barkLight);
+      putPx(x + dx + 1, y + dy, C.barkMid);
+    }
+  }
+
+  // Crisp 8fps flame tongues with Bayer-dithered cores & outer red licks
+  function drawFlames(hNorm) {
+    if (heat <= 0.12) {
+      // Just faint pulsing embers
+      for (let i = -4; i <= 4; i++) {
+        if (Math.random() < 0.55) {
+          putPx(FIRE_CX + i, FIRE_CY - 1, i % 2 === 0 ? C.fireRed : C.emberDeep);
+        }
+      }
+      return;
+    }
+
+    const fHeight = Math.round(9 + hNorm * 30 + (frameCount % 3 === 0 ? 2 : 0));
+    const fWidth  = Math.round(7 + hNorm * 9);
+    const sway1 = Math.sin(frameCount * 1.4) * (1.5 + hNorm * 2.5);
+    const sway2 = Math.cos(frameCount * 1.9 + 1.2) * (1.8 + hNorm * 2.2);
+
+    const minY = FIRE_CY - fHeight - 4;
+    const maxY = FIRE_CY;
+    const minX = FIRE_CX - fWidth - 4;
+    const maxX = FIRE_CX + fWidth + 4;
+
+    for (let y = minY; y <= maxY; y++) {
+      const pyFrac = (maxY - y) / fHeight; // 0 at base -> 1 at tip
+      if (pyFrac < 0 || pyFrac > 1.2) continue;
+
+      // Multi-tongue flame silhouette!
+      const centerShift = pyFrac * pyFrac * sway1;
+      const halfW = fWidth * Math.pow(Math.max(0, 1 - pyFrac * 0.92), 0.72)
+        * (0.88 + 0.16 * Math.sin(pyFrac * 10 - frameCount * 2.1));
+
+      // Side licking flames at higher log counts
+      const leftPeak = hNorm > 0.25 ? (0.42 + hNorm * 0.35) : 0;
+      const rightPeak = hNorm > 0.18 ? (0.45 + hNorm * 0.38) : 0;
+
+      for (let x = minX; x <= maxX; x++) {
+        const mainD = Math.abs(x - (FIRE_CX + centerShift)) / Math.max(0.8, halfW);
+
+        // Left tongue
+        let tongueD = 9;
+        if (leftPeak > 0 && pyFrac < leftPeak) {
+          const lf = pyFrac / leftPeak;
+          const lx = FIRE_CX - fWidth * 0.56 - lf * 2 + sway2 * 0.5 * lf;
+          const lw = Math.max(0.7, (fWidth * 0.42) * (1 - lf * 0.85));
+          tongueD = Math.min(tongueD, Math.abs(x - lx) / lw + lf * 0.3);
+        }
+        // Right tongue
+        if (rightPeak > 0 && pyFrac < rightPeak) {
+          const rf = pyFrac / rightPeak;
+          const rx = FIRE_CX + fWidth * 0.54 + rf * 2 - sway1 * 0.5 * rf;
+          const rw = Math.max(0.7, (fWidth * 0.42) * (1 - rf * 0.85));
+          tongueD = Math.min(tongueD, Math.abs(x - rx) / rw + rf * 0.3);
+        }
+
+        const shape = Math.min(mainD, tongueD);
+        if (shape > 1.0) continue;
+
+        // Heat intensity inside the flame
+        const core = (1 - shape) * (1 - pyFrac * 0.62);
+        const jitter = (bayer(x, y) - 0.5) * 0.18;
+        const val = core + jitter;
+
+        if (val > 0.62) {
+          putPx(x, y, C.cream);
+        } else if (val > 0.42) {
+          putPx(x, y, C.fireAmber);
+        } else if (val > 0.21) {
+          putPx(x, y, C.fireOrange);
+        } else {
+          // Occasional crisp red tip flicker
+          if (pyFrac < 0.92 || bayer(x, y) < 0.5) {
+            putPx(x, y, C.fireRed);
+          }
+        }
+      }
+    }
+
+    // Detached flickering tip pixel above roaring flames
+    if (hNorm > 0.3 && frameCount % 2 === 0) {
+      const tx = Math.round(FIRE_CX + sway1 * 1.15);
+      const ty = FIRE_CY - fHeight - 2;
+      putPx(tx, ty, C.fireOrange);
+      putPx(tx, ty + 1, C.fireAmber);
+    }
+  }
+
+  function drawAnimal(a, hNorm) {
+    const warm = Math.min(1, hNorm * 1.05 + 0.15);
+    const ox = Math.round(a.curX);
+    const oy = Math.round(a.curY + a.hopOffset);
+
+    // Grounded soft shadow
+    if (a.id !== 'owl') {
+      drawShadow(a.curX + a.w / 2, a.curY + a.h - 2, a.w * 0.38, 2.6);
+    }
+
+    let sprite;
+    if (a.id === 'bunny') {
+      if (a.dozing) sprite = BUNNY_DOZE;
+      else if (a.blinkFrames > 0) sprite = BUNNY_BLINK;
+      else if (a.altFrames > 0) sprite = BUNNY_EAR;
+      else sprite = BUNNY_IDLE;
+    } else if (a.id === 'fox') {
+      if (a.dozing) sprite = FOX_DOZE;
+      else if (a.blinkFrames > 0) sprite = FOX_BLINK;
+      else if (a.altFrames > 0) sprite = FOX_TAIL;
+      else sprite = FOX_IDLE;
+    } else if (a.id === 'bear') {
+      if (a.dozing) sprite = BEAR_DOZE;
+      else if (a.blinkFrames > 0) sprite = BEAR_BLINK;
+      else if (a.altFrames > 0) sprite = BEAR_BREATHE;
+      else sprite = BEAR_IDLE;
+    } else if (a.id === 'owl') {
+      if (!a.arrived) sprite = OWL_FLY;
+      else if (a.dozing) sprite = OWL_DOZE;
+      else if (a.blinkFrames > 0) sprite = OWL_BLINK;
+      else sprite = OWL_IDLE;
+    } else if (a.id === 'raccoon') {
+      if (a.dozing) sprite = RAC_DOZE;
+      else if (a.blinkFrames > 0) sprite = RAC_BLINK;
+      else if (a.altFrames > 0) sprite = RAC_TAIL;
+      else sprite = RAC_IDLE;
+    }
+
+    drawSprite(sprite, ox, oy, a.fireSide, warm);
+
+    // Raccoon holds a roasting stick with a toasted marshmallow toward the campfire!
+    if (a.id === 'raccoon') {
+      const bob = a.dozing ? 3 : (a.altFrames > 0 ? -1 : 0);
+      const sx1 = ox + 4;
+      const sy1 = oy + 15 + bob;
+      const sx2 = ox - 15;
+      const sy2 = oy + 5 + bob + (a.dozing ? 3 : 0);
+      const steps = Math.max(Math.abs(sx2 - sx1), Math.abs(sy2 - sy1));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = Math.round(sx1 + (sx2 - sx1) * t);
+        const y = Math.round(sy1 + (sy2 - sy1) * t);
+        putPx(x, y, C.barkDark);
+        if (i % 3 === 0) putPx(x, y - 1, C.barkMid);
+      }
+      // Plump marshmallow on the tip of the stick!
+      const mx = sx2 - 1;
+      const my = sy2 - 1;
+      const marsh = [
+        '.kkk.',
+        'kwwwk',
+        'kwwak',
+        'kwook',
+        '.kkk.',
+      ];
+      for (let r = 0; r < marsh.length; r++) {
+        for (let c = 0; c < marsh[r].length; c++) {
+          let ch = marsh[r][c];
+          if (ch === '.') continue;
+          let col = SPRITE_PAL[ch];
+          // Extra toasty when fire is roaring!
+          if (ch === 'a' && hNorm > 0.7 && (frameCount % 6 < 3)) col = C.fireOrange;
+          putPx(mx + c - 2, my + r - 2, col);
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Main Loop (locked 8 fps pixel feel)
+  // ---------------------------------------------------------------------------
+  function loop(ts) {
+    if (ts - lastFrameTs >= FRAME_MS) {
+      lastFrameTs = ts - ((ts - lastFrameTs) % FRAME_MS);
+      stepSimulation(ts);
+      renderScene();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Initial draw
+  refreshUI();
+  stepSimulation(performance.now());
+  renderScene();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
